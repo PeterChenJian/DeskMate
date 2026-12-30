@@ -34,13 +34,13 @@
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0~beta.1_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
+| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0.beta.1_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
 | macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-beta.1-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
 **Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣预览版」或「DeskMate Preview」。
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0~beta.1_amd64.deb
+sudo apt install ./deskmate-preview_2.0.0.beta.1_amd64.deb
 ```
 
 **macOS** 打开磁盘映像，将 DeskMate Preview 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。独立副屏电源开关目前仅在 Linux 版提供。

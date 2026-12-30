@@ -84,7 +84,8 @@ Description: DeskMate desktop companion (Go preview)
  Flip clock, live weather, interactive aquarium and dual-display controls.
 `, v)
 	write(dir+"/DEBIAN/control", []byte(control), 0644)
-	name := "deskmate-preview_" + v + "_amd64.deb"
+	// GitHub normalizes the Debian version separator (~) to a dot in asset names.
+	name := "deskmate-preview_" + strings.ReplaceAll(v, "~", ".") + "_amd64.deb"
 	run("dpkg-deb", "--root-owner-group", "-Zxz", "--build", dir, output+name)
 	artifacts = append(artifacts, name)
 }
