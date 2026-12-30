@@ -56,9 +56,3 @@ func weatherLight(now time.Time, rise, set string, isDay bool) illumination {
 	}
 	return illumination{night: 1}
 }
-func (l illumination) apply(u map[string]any) {
-	u["Night"] = float32(l.night)
-	u["Dawn"] = float32(l.dawn)
-	u["Dusk"] = float32(l.dusk)
-	u["Elevation"] = float32(l.elevation)
-}

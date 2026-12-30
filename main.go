@@ -14,7 +14,7 @@ import (
 //go:embed languages.json
 var translations string
 
-//go:embed assets/*.jpg assets/*.png
+//go:embed assets/*.jpg assets/*.png assets/hd
 var photos embed.FS
 
 //go:embed VERSION

@@ -64,6 +64,7 @@ type idleSample struct {
 	ok, locked bool
 }
 type saverState struct {
+	scale                         float64
 	child                         bool
 	parentGone                    chan struct{}
 	cursorReady                   bool
@@ -257,6 +258,7 @@ func (g *widget) setupView(index int) error {
 	}()
 	m := monitors[index]
 	e.SetMonitor(m)
+	s.scale = m.DeviceScaleFactor()
 	w, h := m.Size()
 	e.SetWindowSize(w, h)
 	e.SetWindowPosition(0, 0)

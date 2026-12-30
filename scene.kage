@@ -1,73 +1,11 @@
 //kage:unit pixels
 package main
 
-var Time float
-var Fullscreen float
-var Tank float
-var Rain float
-var Snow float
-var Flash float
-var Night float
-var Dusk float
-var Dawn float
-var Elevation float
-var Wind float
-
-func random(p vec2) float {
- return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453)
-}
-
-// Bilinear filtering keeps moving edges smooth on large saver windows.
-func sampleScene(pos vec2) vec4 {
- if Fullscreen==0 { return imageSrc0At(pos) }
- origin:=imageSrc0Origin()+vec2(.5)
- p:=clamp(pos,origin,origin+imageSrc0Size()-1)
- base:=floor(p-.5)+.5
- f:=p-base
- a:=mix(imageSrc0At(base),imageSrc0At(base+vec2(1,0)),f.x)
- b:=mix(imageSrc0At(base+vec2(0,1)),imageSrc0At(base+vec2(1,1)),f.x)
- return mix(a,b,f.y)
-}
-
+// Only the desktop widget needs rounded corners.
 func Fragment(dst vec4, src vec2, color vec4) vec4 {
  p:=src-imageSrc0Origin()
  size:=imageSrc0Size()
- uv:=p/size
  edge:=abs(p-size*.5)-size*.5+22
  alpha:=1-smoothstep(21,22,length(max(edge,vec2(0))))
- if Fullscreen>0 { alpha=1 }
- if Tank>0 {
-  ripple:=sin(uv.y*26+Time*1.6+uv.x*9)+.45*sin(uv.y*75-Time*2.7)
-  c:=sampleScene(src+vec2(.55*ripple,.6*sin(uv.x*42+Time*2))*sin(uv.y*3.14159))
-  beams:=pow(.5+.5*sin(p.x*.055+uv.y*4+ripple*.4+Time*.6),4)
-  lamp:=vec3(.82,.88,.94)+vec3(.2,.14,.08)*Elevation
-  lamp=mix(lamp,vec3(1.05,.83,.72),Dawn)
-  lamp=mix(lamp,vec3(1.13,.70,.46),Dusk)
-  lamp=mix(lamp,vec3(.34,.50,.78),Night)
-  glint:=pow(1-uv.y,2)*(1+.12*ripple)
-  glow:=Dawn*(1-uv.x)*vec3(.20,.10,.05)+Dusk*uv.x*vec3(.35,.115,.025)
-  c.rgb=c.rgb*lamp+glint*(glow+Night*vec3(.018,.04,.14))
-  c.rgb+=vec3(.035,.1,.13)*beams*(1-uv.y)*(.55+.55*Elevation)
-  return c*alpha
- }
- c:=sampleScene(src)
- c.rgb=mix(c.rgb,c.rgb*vec3(.32,.43,.63),Night)
- c.rgb*=.91+.09*Elevation
- c.rgb+=vec3(.22,.08,.025)*Dusk*uv.y*(.5+uv.x)
- c.rgb+=vec3(.17,.115,.08)*Dawn*uv.y*(1.5-uv.x)
- for i:=0;i<3;i++ {
-  f:=float(i)
-  a:=p/vec2(47+12*f,38+f*10)
-  a.x+=uv.y*Wind*.11
-  a.y-=Time*(1.1+f*.42+Rain*5)
-  a.x+=Snow*.27*sin(Time+f+p.y*.014)
-  seed:=random(floor(a))
-  d:=fract(a)-vec2(.18+.64*seed,.5)
-  rain:=(1-smoothstep(0,.026,abs(d.x)))*(1-smoothstep(.04,.26,abs(d.y)))
-  snow:=1-smoothstep(.01,.025+.035*seed,length(d))
-  c.rgb+=vec3(.83,.9,1)*(.18+.21*seed)*(rain*Rain+snow*Snow)
- }
- c.rgb+=vec3(.58,.65,.78)*Flash
- c.rgb*=.42+.58*smoothstep(0,.85,uv.x)
- return c*alpha
+ return imageSrc0At(src)*alpha
 }

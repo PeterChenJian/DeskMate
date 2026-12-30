@@ -2,7 +2,7 @@ package main
 
 import (
 	"fmt"
-	"image"
+
 	"image/color"
 	"math"
 	"time"
@@ -114,17 +114,16 @@ func clockRect(w, h, elapsed float64, drift bool) (x, y, width, height float64) 
 }
 
 func (g *widget) drawView(dst *e.Image) {
-	dst.Fill(color.Black)
 	if g.Page != "clock" {
 		g.scene(dst)
 		return
 	}
+	dst.Fill(color.Black)
 	// Render the same two flip cards without the tabs or display controls.
-	g.chrome.Clear()
-	g.clock(g.chrome)
-	region := g.chrome.SubImage(image.Rect(21, 60, 693, 391)).(*e.Image)
-	x, y, w, h := clockRect(float64(dst.Bounds().Dx()), float64(dst.Bounds().Dy()), time.Since(g.started).Seconds(), g.Saver.Drift)
-	blit(dst, region, x, y, w, h, 1)
+	g.clock()
+	scale := max(1, g.saver.scale)
+	x, y, w, h := clockRect(float64(dst.Bounds().Dx())/scale, float64(dst.Bounds().Dy())/scale, time.Since(g.started).Seconds(), g.Saver.Drift)
+	blit(dst, g.dial, x*scale, y*scale, w*scale, h*scale, 1)
 }
 
 func (g *widget) weatherCaption(dst *e.Image, c conditions, ok bool, kind, phase string, local time.Time) {

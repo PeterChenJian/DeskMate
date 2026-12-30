@@ -147,7 +147,7 @@ func dmg(tmp string) {
 	} else {
 		disk := tmp + "/desk.hfs"
 		write(disk, nil, 0644)
-		check(os.Truncate(disk, 96<<20))
+		check(os.Truncate(disk, 160<<20))
 		run("mkfs.hfsplus", "-v", "DeskMate Preview", disk)
 		run("hfsplus", disk, "addall", folder)
 		run("hfsplus", disk, "chmod", "755", "/DeskMate Preview.app/Contents/MacOS/DeskMate")

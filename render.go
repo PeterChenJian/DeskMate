@@ -35,6 +35,8 @@ type renderer struct {
 	revision    int
 	pictures    map[string]*e.Image
 	panel, card *e.Image
+	shade, dial *e.Image
+	skies       map[string]chan *image.RGBA
 	shader      *e.Shader
 	wake        chan time.Duration
 	interval    time.Duration
@@ -58,7 +60,7 @@ func (g *renderer) initGraphics() error {
 	}
 	g.pictures = map[string]*e.Image{}
 	g.panel = e.NewImage(672, 331)
-	g.card = e.NewImage(304, 230)
+
 	font, err := txt.NewGoTextFaceSource(bytes.NewReader(gobold.TTF))
 	if err != nil {
 		return err
@@ -193,9 +195,18 @@ func blit(dst, img *e.Image, x, y, w, h, alpha float64) {
 	o.ColorScale.ScaleAlpha(float32(alpha))
 	dst.DrawImage(img, &o)
 }
-func (g *widget) clock(dst *e.Image) {
+
+// Render both halves at double density so the split and hinge highlights
+// stay aligned even when the desktop uses fractional scaling.
+func (g *widget) clock() {
+	if g.dial == nil {
+		g.dial = e.NewImage(1344, 662)
+		g.card = e.NewImage(480, 360)
+	}
+	dst := g.dial
+	dst.Clear()
 	p := min(1, time.Since(g.flip).Seconds()/.43)
-	for i, x := range []float64{28, 382} {
+	for i, x := range []float64{148, 716} {
 		s := g.digits[i*2 : i*2+2]
 		old := s
 		if len(g.prev) == 4 {
@@ -206,19 +217,20 @@ func (g *widget) clock(dst *e.Image) {
 				return
 			}
 			y := 0
-			bg, fg := 0x343640, 0xfffaf0
+			bg, fg, rim := 0x28292e, 0xf6f5f2, 0x44454a
 			if !top {
-				y = 115
-				bg, fg = 0x2c2d36, 0xeee9e4
+				y = 180
+				bg, fg, rim = 0x202126, 0xe5e4e3, 0x303136
 			}
 			g.card.Clear()
-			round(g.card, 0, 0, 304, 230, 22, bg)
-			g.label(g.card, n, 152, 113, 211, 290, fg)
-			img := g.card.SubImage(image.Rect(0, y, 304, y+115)).(*e.Image)
+			round(g.card, 0, 0, 480, 360, 34, rim)
+			round(g.card, 2, 2, 476, 356, 32, bg)
+			g.label(g.card, n, 240, 175, 308, 432, fg)
+			img := g.card.SubImage(image.Rect(0, y, 480, y+180)).(*e.Image)
 			var op e.DrawImageOptions
 			op.GeoM.Scale(1, scale)
-			op.GeoM.Translate(x, 187+float64(y-115)*scale)
-			b := float32(.45 + .55*scale)
+			op.GeoM.Translate(x, 304+float64(y-180)*scale)
+			b := float32(.38 + .62*scale)
 			op.ColorScale.Scale(b, b, b, 1)
 			op.Filter = e.FilterLinear
 			dst.DrawImage(img, &op)
@@ -234,19 +246,36 @@ func (g *widget) clock(dst *e.Image) {
 		} else {
 			half(s, false, 1)
 		}
-		line(dst, x, 187, x+304, 187, 4, 0x101116)
-		for _, dx := range []float32{4, 292} {
-			round(dst, float32(x)+dx, 177, 8, 21, 3, 0x101116)
+		line(dst, x, 304, x+480, 304, 4, 0x060607)
+		for _, dx := range []float32{8, 462} {
+			left := float32(x) + dx
+			round(dst, left, 287, 10, 34, 4, 0x09090a)
+			round(dst, left+2, 290, 6, 28, 2, 0x505054)
+			round(dst, left+2, 293, 6, 5, 1, 0x828388)
 		}
 	}
-	for _, y := range []float64{163, 211} {
-		dot(dst, 357, y, 6, 0xbdb7d8)
+	for _, y := range []float64{266, 342} {
+		dot(dst, 672, y, 9, 0xc0c1c6)
 	}
 	now := g.lastTick
 	days := strings.Fields(g.t["weekdays"])
-	g.label(dst, now.Format("2006-01-02")+"    "+days[(now.Weekday()+6)%7], 150, 355, 19, 250, 0xd3d1db)
-	g.label(dst, now.Format("05")+" "+g.t["seconds"], 650, 355, 19, 75, purple)
+	g.label(dst, now.Format("2006-01-02")+"    "+days[(now.Weekday()+6)%7], 368, 549, 33, 440, 0xbcbcc3)
+	g.label(dst, now.Format("05")+" "+g.t["seconds"], 1116, 549, 33, 160, 0xbcbcc3)
 }
+
+func (g *widget) DrawFinalScreen(screen e.FinalScreen, offscreen *e.Image, geo e.GeoM) {
+	e.DefaultDrawFinalScreen(screen, offscreen, geo)
+	if g.saver.child || g.Page != "clock" || g.menu != "" || g.dial == nil {
+		return
+	}
+	var op e.DrawImageOptions
+	op.GeoM.Scale(.5, .5)
+	op.GeoM.Translate(21, 68)
+	op.GeoM.Concat(geo)
+	op.Filter = e.FilterLinear
+	screen.DrawImage(g.dial, &op)
+}
+
 func sun(dst *e.Image, x, y, r float64) {
 	ball(dst, x, y, r, white, 5)
 	for i := range 8 {
@@ -376,7 +405,10 @@ func (g *widget) Draw(dst *e.Image) {
 	dst.DrawImage(g.chrome, nil)
 	if g.Page == "clock" {
 		round(dst, 21, 68, 672, 331, 18, 0x000000)
-		g.clock(dst)
+		g.clock()
+		if g.menu != "" {
+			blit(dst, g.dial, 21, 68, 672, 331, 1)
+		}
 	} else {
 		g.scene(dst)
 	}

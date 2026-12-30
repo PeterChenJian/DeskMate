@@ -92,8 +92,23 @@ func (g *widget) swim(t, dt float64) {
 		}
 	}
 }
-func (g *widget) drawFish(f fish, t float64) {
-	img := g.pic(f.species + ".png")
+
+// Keep simulation coordinates independent of display density and aspect ratio.
+type tankView struct {
+	*widget
+	dst           *e.Image
+	sx, sy, scale float64
+	lamp          e.ColorScale
+}
+
+func (g *tankView) sprite(name string) *e.Image {
+	if g.saver.child && name != "clownfish" && name != "tang" {
+		name = "hd/" + name
+	}
+	return g.pic(name + ".png")
+}
+func (g *tankView) drawFish(f fish, t float64) {
+	img := g.sprite(f.species)
 	w, h := img.Bounds().Dx(), img.Bounds().Dy()
 	if f.species == "arowana" {
 		g.arowana(img, f, t)
@@ -117,43 +132,51 @@ func (g *widget) drawFish(f fish, t float64) {
 		o.GeoM.Rotate(f.vy * .0038)
 		scale := f.width / float64(w)
 		o.GeoM.Scale(math.Copysign(scale, f.vx), scale)
-		o.GeoM.Translate(f.x, f.y+1.8*math.Sin(t*3+f.depth))
+		o.GeoM.Scale(g.scale, g.scale)
+		o.GeoM.Translate(f.x*g.sx, (f.y+1.8*math.Sin(t*3+f.depth))*g.sy)
+		o.ColorScale = g.lamp
 		o.Filter = e.FilterLinear
-		g.panel.DrawImage(img.SubImage(r).(*e.Image), &o)
+		g.dst.DrawImage(img.SubImage(r).(*e.Image), &o)
 	}
 }
 func wave(x, t float64) float64 { return math.Sin(t*1.65-x*.018) + .36*math.Sin(t*2.7+x*.031) }
-func (g *widget) plant(name string, x, y, h, t float64) {
-	img := g.pic(name + ".png")
+func (g *tankView) plant(name string, x, y, h, t float64) {
+	img := g.sprite(name)
 	var o e.DrawImageOptions
 	o.GeoM.Scale(h*.9/float64(img.Bounds().Dx()), h/float64(img.Bounds().Dy()))
 	o.GeoM.Translate(-h*.45, -h)
 	o.GeoM.Skew(-.087*wave(x, t), 0)
-	o.GeoM.Translate(x, y)
+	o.GeoM.Scale(g.sx, g.sy)
+	o.GeoM.Translate(x*g.sx, y*g.sy)
+	o.ColorScale = g.lamp
 	o.Filter = e.FilterLinear
-	g.panel.DrawImage(img, &o)
+	g.dst.DrawImage(img, &o)
 }
-func (g *widget) aquarium(t float64) {
-	p := g.panel
-	blit(p, g.pic("aquarium.jpg"), 0, 0, 672, 331, 1)
+func (widget *widget) aquarium(p *e.Image, t float64) {
+	a, b := float64(p.Bounds().Dx())/672, float64(p.Bounds().Dy())/331
+	k := min(a, b)
+	g := tankView{widget: widget, dst: p, sx: a, sy: b, scale: k}
+	l := aquariumLight(g.lastTick)
+	g.lamp.Scale(float32(.84+.16*l.elevation+.18*l.dusk+.13*l.dawn-.46*l.night), float32(.88+.12*l.elevation-.15*l.dusk-.33*l.night), float32(.95+.05*l.elevation-.41*l.dusk-.21*l.dawn-.14*l.night), 1)
+	g.bed(t)
 	for i, name := range []string{"grass", "fern", "grass", "fern", "grass", "coral", "grass", "fern"} {
 		g.plant(name, []float64{28, 68, 274, 324, 408, 440, 629, 658}[i], 280, []float64{180, 102, 115, 78, 127, 97, 156, 121}[i], t)
 	}
-	line(p, 660, 0, 660, 215, 3, 0x486778)
-	line(p, 660, 215, 634, 263, 3, 0x486778)
-	round(p, 612, 258, 32, 28, 5, 0x172734)
-	round(p, 614, 260, 28, 6, 3, 0x3a5361)
-	line(p, 595, 266, 614, 266, 5, 0x344954)
-	dot(p, 637, 263, 1.6, 0x5fffe1)
+	line(p, 660*a, 0, 660*a, 215*b, 3*k, 0x486778)
+	line(p, 660*a, 215*b, 634*a, 263*b, 3*k, 0x486778)
+	round(p, float32(612*a), float32(258*b), float32(32*a), float32(28*b), float32(5*k), 0x172734)
+	round(p, float32(614*a), float32(260*b), float32(28*a), float32(6*b), float32(3*k), 0x3a5361)
+	line(p, 595*a, 266*b, 614*a, 266*b, 5*k, 0x344954)
+	dot(p, 637*a, 263*b, 1.6*k, 0x5fffe1)
 	for i := range 44 {
 		h := math.Mod(t*float64(58+i%6*5)+float64(i)*41.3, 255)
 		x := 600 + 6*wave(float64(i*82), t) + .048*h*math.Sin(t+float64(i))
 		r := 1 + float64(i%5)*.49
-		ball(p, x, 266-h, r, 0xcbf2ff, 5)
-		dot(p, x-.4*r, 266-h-.45*r, .48, white)
+		ball(p, x*a, (266-h)*b, r*k, 0xcbf2ff, 5)
+		dot(p, x*a-.4*r*k, (266-h)*b-.45*r*k, .48*k, white)
 	}
-	blit(p, g.pic("caustics.png"), -60+32*wave(4, t), 258, 802, 82, .35)
-	blit(p, g.pic("caustics.png"), -60+28*wave(9, t), 5, 802, 17, .4)
+	blit(p, g.pic("caustics.png"), (-60+32*wave(4, t))*a, 258*b, 802*a, 82*b, .35-.2*l.night)
+	blit(p, g.pic("caustics.png"), (-60+28*wave(9, t))*a, 5*b, 802*a, 17*b, .4-.2*l.night)
 	for _, f := range g.fish {
 		g.drawFish(f, t)
 	}
@@ -168,7 +191,7 @@ func (g *widget) aquarium(t float64) {
 
 // Project a travelling wave along the spine. The tail sweeps farther
 // than the head, and the body foreshortens gradually during a turn.
-func (g *widget) arowana(img *e.Image, f fish, t float64) {
+func (g *tankView) arowana(img *e.Image, f fish, t float64) {
 	const sections = 30
 	var vs [2 * (sections + 1)]e.Vertex
 	var indices [6 * sections]uint32
@@ -188,10 +211,10 @@ func (g *widget) arowana(img *e.Image, f fish, t float64) {
 			v := float64(side)
 			dy := y + (v-.5)*f.width*h/w*(.96+.04*wave*tail)
 			vs[2*i+side] = e.Vertex{
-				DstX: float32(f.x + dir*(x*math.Cos(pitch)-dy*math.Sin(pitch))),
-				DstY: float32(f.y + x*math.Sin(pitch) + dy*math.Cos(pitch)),
+				DstX: float32(f.x*g.sx + g.scale*dir*(x*math.Cos(pitch)-dy*math.Sin(pitch))),
+				DstY: float32(f.y*g.sy + g.scale*(x*math.Sin(pitch)+dy*math.Cos(pitch))),
 				SrcX: float32(u * w), SrcY: float32(v * h),
-				ColorR: light, ColorG: light, ColorB: light, ColorA: 1,
+				ColorR: light * g.lamp.R(), ColorG: light * g.lamp.G(), ColorB: light * g.lamp.B(), ColorA: 1,
 			}
 		}
 		if i < sections {
@@ -199,5 +222,36 @@ func (g *widget) arowana(img *e.Image, f fish, t float64) {
 			copy(indices[i*6:], []uint32{k, k + 1, k + 2, k + 2, k + 1, k + 3})
 		}
 	}
-	g.panel.DrawTriangles32(vs[:], indices[:], img, &e.DrawTrianglesOptions{Filter: e.FilterLinear})
+	g.dst.DrawTriangles32(vs[:], indices[:], img, &e.DrawTrianglesOptions{Filter: e.FilterLinear})
+}
+
+// Interpolate refraction and moving shafts of light over a sparse mesh.
+func (g *tankView) bed(t float64) {
+	name := "aquarium.jpg"
+	if g.saver.child {
+		name = "hd/" + name
+	}
+	img := g.pic(name)
+	const nx, ny = 72, 24
+	var vertices [(nx + 1) * (ny + 1)]e.Vertex
+	var indices [nx * ny * 6]uint32
+	for j := 0; j <= ny; j++ {
+		v := float64(j) / ny
+		for i := 0; i <= nx; i++ {
+			u := float64(i) / nx
+			n := j*(nx+1) + i
+			ripple := wave(u*672+v*160, t)
+			beam := .5 + .5*math.Sin(u*39+v*4+.43*ripple+t*.65)
+			gain := float32(.96 + .38*beam*beam*beam*(1-v))
+			vertices[n] = e.Vertex{DstX: float32(u * 672 * g.sx), DstY: float32(v * 331 * g.sy),
+				SrcX:   float32((u + .001*ripple*math.Sin(u*math.Pi)) * float64(img.Bounds().Dx())),
+				SrcY:   float32((v + .002*math.Sin(42*u+t*2)*math.Sin(v*math.Pi)) * float64(img.Bounds().Dy())),
+				ColorR: g.lamp.R() * gain, ColorG: g.lamp.G() * gain, ColorB: g.lamp.B() * gain, ColorA: 1}
+			if j < ny && i < nx {
+				k := uint32(n)
+				copy(indices[(j*nx+i)*6:], []uint32{k, k + 1, k + nx + 1, k + 1, k + nx + 1, k + nx + 2})
+			}
+		}
+	}
+	g.dst.DrawTriangles32(vertices[:], indices[:], img, &e.DrawTrianglesOptions{Filter: e.FilterLinear})
 }

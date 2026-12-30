@@ -156,7 +156,8 @@ func runWidget(view int) error {
 }
 func (g *widget) Layout(w, h int) (int, int) {
 	if g.saver.child {
-		return max(1, w), max(1, h)
+		s := max(1, g.saver.scale)
+		return max(1, int(float64(w)*s+.5)), max(1, int(float64(h)*s+.5))
 	}
 	return 1110, 419
 }
@@ -399,7 +400,11 @@ func (g *widget) Update() error {
 	if g.saver.cancel != nil {
 		delay = 100 * time.Millisecond
 	} else if g.saver.child {
-		delay = min(delay, 200*time.Millisecond)
+		if g.Page == "clock" {
+			delay = min(delay, 200*time.Millisecond)
+		} else {
+			delay = time.Second / 60
+		}
 	}
 	if g.interval != delay {
 		g.interval = delay
