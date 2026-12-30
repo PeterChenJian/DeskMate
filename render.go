@@ -121,7 +121,7 @@ func (g *renderer) pic(name string) *e.Image {
 		if g.outlines == nil {
 			g.outlines = make(map[string]contour)
 		}
-		g.outlines[id] = outline(img)
+		g.outlines[id] = outline(img, id)
 	}
 	g.pictures[name] = e.NewImageFromImage(img)
 	return g.pictures[name]

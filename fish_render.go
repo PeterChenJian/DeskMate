@@ -19,11 +19,40 @@ const sections, rows = 40, 16
 // dorsal and ventral outlines, including when the fish faces the camera.
 type contour [sections + 1]struct{ top, bottom float64 }
 
-func outline(img image.Image) contour {
+// Keep the same vertex budget but place extra columns along the
+// arowana's operculum. Sampling and projection must use the same grid.
+func fishColumn(species string, i int) float64 {
+	if species == "arowana" {
+		if i < 24 {
+			return .8 * float64(i) / 24
+		}
+		if i < 36 {
+			return .8 + .1*float64(i-24)/12
+		}
+	}
+	return float64(i) / sections
+}
+
+// The trailing edge runs from the hinge behind the eye down to the
+// pectoral fin. Bend just the cover, leaving the skull and scales still.
+func arowanaGill(u, v, opening float64) (lift, slide, shade float64) {
+	if u < .805 || u > .906 || v < .19 || v > .53 {
+		return 0, 0, 1
+	}
+	arc := math.Max(0, (.49-v)/.29)
+	edge := anatomyBySpecies["arowana"].gill + .044*math.Pow(arc, 1.42)
+	d := u - edge
+	motion := opening * smooth(.19, .32, v) * (1 - smooth(.46, .53, v))
+	flap := motion * smooth(-.015, .002, d) * (1 - smooth(.002, .047, d))
+	slit := motion * math.Exp(-math.Pow((d+.006)/.008, 2))
+	return .017 * flap, .006 * flap, 1 - .67*slit + .12*flap
+}
+
+func outline(img image.Image, species string) contour {
 	var c contour
 	b := img.Bounds()
 	for i := range c {
-		x := b.Min.X + min(b.Dx()-1, b.Dx()*i/sections)
+		x := b.Min.X + min(b.Dx()-1, int(float64(b.Dx())*fishColumn(species, i)))
 		lo, hi := b.Max.Y, b.Min.Y
 		for y := b.Min.Y; y < b.Max.Y; y++ {
 			_, _, _, a := img.At(x, y).RGBA()
@@ -60,7 +89,7 @@ func (g *tankView) drawFish(f fish, t float64) {
 	var ix [sections * rows * 12]uint32
 	n := 0
 	for i := 0; i <= sections; i++ {
-		u := float64(i) / sections
+		u := fishColumn(f.species, i)
 		tail := (1 - u) * (1 - u)
 		sweep := math.Sin(f.phase+5.4*u) * tail * f.beat
 		bend := .13*sweep + .15*tail*front
@@ -93,10 +122,16 @@ func (g *tankView) drawFish(f fish, t float64) {
 					weight := smooth(.91, .945, u) * smooth(seam-.006, seam+.008, v) * (1 - smooth(.234, .266, v))
 					lipY = (v-.5)*h/w + .009*jaw*weight
 				}
-				seam := u - a.gill + .038*math.Sin(v*math.Pi)
-				flap := math.Exp(-seam*seam*470) * (1 - smooth(.09, .29, math.Abs(v-.5)))
-				skin += normal * .033 * gill * flap
-				x := (axial-.023*flap*gill)*level - lipY*pitch
+				var lift, slide, shade float64
+				if f.species == "arowana" {
+					lift, slide, shade = arowanaGill(u, v, gill)
+				} else {
+					seam := u - a.gill + .038*math.Sin(v*math.Pi)
+					flap := gill * math.Exp(-seam*seam*470) * (1 - smooth(.09, .29, math.Abs(v-.5)))
+					lift, slide, shade = .033*flap, .023*flap, 1-.56*flap*math.Exp(-seam*seam*2200)
+				}
+				skin += normal * lift
+				x := (axial-slide)*level - lipY*pitch
 				z := x*front + (bend+skin)*side
 				scale := length * (1 + .11*z)
 				dx := (x*side - (bend+skin)*front) * scale
@@ -105,7 +140,7 @@ func (g *tankView) drawFish(f fish, t float64) {
 				// colors first as more water separates them from the front glass.
 				shine := math.Exp(-math.Pow((v-.32+.075*math.Sin(7*u+t*2))*7, 2))
 				l := .65 + .32*curve + .28*shine - .18*v + .09*math.Sin(13*u+f.x*.045-t*1.72)
-				l *= 1 - .56*gill*flap*math.Exp(-seam*seam*2200)
+				l *= shade
 				if flank == 0 {
 					l *= .83
 				}

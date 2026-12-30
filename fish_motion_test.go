@@ -7,7 +7,7 @@ import (
 
 func TestSwimmingTurns(t *testing.T) {
 	for _, fps := range []float64{20, 40, 60} {
-		g := widget{fish: school()}
+		g := widget{fish: seededSchool(uint64(fps))}
 		dt := 1 / fps
 		turns := make([]int, len(g.fish))
 		for step := range int(90 * fps) {

@@ -6,7 +6,7 @@ import "math"
 type anatomy struct{ lip, height, aspect, gill float64 }
 
 var anatomyBySpecies = map[string]anatomy{
-	"arowana":   {.95, .209, .41, .78},
+	"arowana":   {.95, .209, .41, .827},
 	"yellow":    {.985, .70, .629, .76},
 	"tang":      {.985, .61, .385, .74},
 	"gramma":    {.98, .54, .414, .71},
@@ -79,7 +79,7 @@ func (f *fish) confine() {
 // bite yields less space. Iterate because a correction can touch a neighbor.
 func (g *widget) separate() {
 	for pass := 0; pass < 60; pass++ {
-		maxPush := 0.
+		moved := false
 		for i := range g.fish {
 			a := &g.fish[i]
 			a.confine()
@@ -92,7 +92,7 @@ func (g *widget) separate() {
 				if px <= 0 || py <= 0 {
 					continue
 				}
-				maxPush = max(maxPush, min(px, py))
+				moved = true
 				share := .5
 				if pass < 8 && a.priority != b.priority {
 					if a.priority > b.priority {
@@ -120,7 +120,7 @@ func (g *widget) separate() {
 				b.confine()
 			}
 		}
-		if maxPush < .01 {
+		if !moved {
 			return
 		}
 	}

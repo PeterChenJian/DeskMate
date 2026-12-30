@@ -10,7 +10,7 @@ import (
 
 type fish struct {
 	priority                                 int
-	course, turnAt                           float64
+	plan                                     swimPlan
 	breath, chew, gape                       float64
 	hunting                                  bool
 	species                                  string
@@ -71,20 +71,11 @@ func (g *widget) advance(t, dt float64) {
 	}
 	for i := range g.fish {
 		f := &g.fish[i]
-		// Alternate short strokes and long glides. Depth changes independently
-		// of vertical position so two fish may pass at different distances.
+		f.planSwim(dt)
 		seed := float64(i) * 2.399
-		cruise := .83 + .24*math.Sin(t*.84+seed) + .18*math.Sin(t*1.86+seed*3)
-		if f.course == 0 {
-			f.course = math.Copysign(1, f.yaw)
-			f.turnAt = t + 6 + float64(i)
-		}
-		if t >= f.turnAt || (f.x < max(36., f.width*.54)+28 && f.course < 0) || (f.x > 672-max(36., f.width*.54)-28 && f.course > 0) {
-			f.course = -f.course
-			f.turnAt = t + 10 + float64(i%7)
-		}
-		vx := f.course * f.speed * cruise
-		vy := .73 * (f.depth + 19*math.Sin(t*.52+seed) + 10*math.Sin(.23*t+3*seed) - f.y)
+		cruise := f.plan.pace * (1 + .11*math.Sin(t*1.86+seed))
+		vx := f.plan.course * f.speed * cruise
+		vy := .78 * (f.plan.targetY + 6*math.Sin(t*.72+seed) - f.y)
 		f.chew = max(0, f.chew-dt)
 		f.breath += dt * (4.4 + .22*float64(i) + .016*math.Hypot(f.vx, f.vy))
 		p, distance := f.target(g.food)
@@ -97,7 +88,7 @@ func (g *widget) advance(t, dt float64) {
 		}
 		f.gape += ((1 - smooth(5, 27, distance)) - f.gape) * (1 - math.Exp(-16*dt))
 		if f.hunting {
-			f.course = math.Copysign(1, p.x-f.x)
+			f.plan.course = math.Copysign(1, p.x-f.x)
 			mx, my := f.mouth()
 			sign := math.Copysign(1, p.x-f.x)
 			if sign*f.yaw < 0 {
@@ -107,18 +98,21 @@ func (g *widget) advance(t, dt float64) {
 			}
 			vy = max(-95, min(95, (p.y-my)*5+p.speed))
 		}
+		paceLimit := 1.0
 		for j, o := range g.fish {
 			if i == j || f.hunting {
 				continue
 			}
+			paceLimit = min(paceLimit, f.yieldTo(o))
 			gap := .82 * (f.width + o.width)
 			if d := math.Hypot(f.x-o.x, 1.38*(f.y-o.y)); d < gap {
 				vy += math.Copysign((1-d/gap)*79, f.y-o.y)
 			}
 		}
+		vx *= paceLimit
 		// The heading rotates through the viewing axis before horizontal
 		// velocity reverses. Larger fish take longer to complete a turn.
-		yaw := math.Copysign(math.Pi/2, vx) + .18*math.Sin(.69*t+seed)
+		yaw := math.Copysign(math.Pi/2, vx) + f.plan.bank + .07*math.Sin(.69*t+seed)
 		heading := 0.
 		if f.hunting {
 			yaw = math.Copysign(math.Pi/2, p.x-f.x)
@@ -137,7 +131,7 @@ func (g *widget) advance(t, dt float64) {
 		step := turnRate * dt
 		f.yaw += max(-step, min(step, yaw-f.yaw))
 		turn := math.Cos(f.yaw)
-		f.z = max(.04, min(.98, f.z+dt*(.17*turn+.068*math.Sin(t*.65+seed)-.19*(f.z-.4))))
+		f.z = max(.04, min(.98, f.z+dt*(.15*turn+.21*(f.plan.targetZ-f.z))))
 		blend := 1 - math.Exp(-3.4*dt)
 		speed := math.Sin(f.yaw) * math.Abs(vx)
 		if f.hunting {

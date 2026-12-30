@@ -7,7 +7,7 @@ import (
 
 func TestSchoolSeparationDuringFeeding(t *testing.T) {
 	for trial := range 10 {
-		g := widget{fish: school()}
+		g := widget{fish: seededSchool(uint64(trial))}
 		var maxover float64
 		for i := range 1200 {
 			if i%120 == 0 {
@@ -24,7 +24,7 @@ func TestSchoolSeparationDuringFeeding(t *testing.T) {
 				}
 			}
 		}
-		if maxover > .05 {
+		if maxover > 1e-6 {
 			t.Error(maxover)
 		}
 	}
