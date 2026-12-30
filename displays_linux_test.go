@@ -107,7 +107,7 @@ func TestDDCCommands(t *testing.T) {
 [ "$1 $2 $3" = "--bus 7 --terse" ] || exit 2
 case "$4 $5" in
 "getvcp D6") echo 'VCP D6 SNC x01';;
-"getvcp 10") echo 'VCP 10 C 20 80';;
+"getvcp 10") if [ -f "$TEST_LOG" ]; then echo 'VCP 10 C 40 80'; else echo 'VCP 10 C 20 80'; fi;;
 "setvcp D6"|"setvcp 10") echo "$5 $6" >> "$TEST_LOG";;
 *) exit 3;;
 esac
@@ -132,5 +132,42 @@ esac
 	out, err := os.ReadFile(log)
 	if err != nil || string(out) != "10 40\nD6 4\nD6 1\n" {
 		t.Fatal(string(out), err)
+	}
+}
+
+func TestDDCChildBus(t *testing.T) {
+	dir := t.TempDir()
+	fixture(t, filepath.Join(dir, "card0-DP-3", "status"), "connected")
+	fixture(t, filepath.Join(dir, "card0-DP-3", "i2c-8", "name"), "AUX")
+	if discover("", dir, "DP-3", "").main.bus != "8" {
+		t.Fatal("missing child bus")
+	}
+	fixture(t, filepath.Join(dir, "card0-DP-3", "i2c-9", "name"), "AUX")
+	if discover("", dir, "DP-3", "").main.bus != "" {
+		t.Fatal("ambiguous bus")
+	}
+}
+
+func TestDDCPermissionsAndUnsupportedPower(t *testing.T) {
+	dir := t.TempDir()
+	script := filepath.Join(dir, "ddcutil")
+	fixture(t, script, `#!/bin/sh
+if [ "$DENIED" = 1 ]; then echo "EACCES" >&2; exit 1; fi
+if [ "$5" = "D6" ]; then exit 1; fi
+echo 'VCP 0x10 C 60 120'
+`)
+	os.Chmod(script, 0755)
+	t.Setenv("PATH", dir)
+	d := display{ID: "card0-DP-3:12", Name: "DP-3", bus: "12"}
+	data := map[string]any{}
+	d.status(data, "pad")
+	if data["pad"] != 50 || data["power"] != nil {
+		t.Fatal(data)
+	}
+	t.Setenv("DENIED", "1")
+	data = map[string]any{}
+	d.status(data, "pad")
+	if data["pad"] != nil || data["pad_name"] != "DP-3 · I²C 权限不足" {
+		t.Fatal(data)
 	}
 }

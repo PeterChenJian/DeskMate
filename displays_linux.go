@@ -13,17 +13,6 @@ import (
 	"time"
 )
 
-// IDs come from kernel devices. Never use a UI-supplied path or bus for writes.
-type display struct {
-	ID                        string `json:"id"`
-	Name                      string `json:"name"`
-	dir, connector, bus, hint string
-}
-type screens struct {
-	main, pad display
-	choices   []display
-}
-
 var drmConnector = regexp.MustCompile("^card[0-9]+-(.+)$")
 var i2c = regexp.MustCompile("^i2c-([0-9]+)$")
 
@@ -74,11 +63,10 @@ func discover(base, drm, primary, selected string) screens {
 		if strings.HasPrefix(port, "eDP") || strings.HasPrefix(port, "LVDS") || strings.HasPrefix(port, "DSI") {
 			continue
 		}
-		target, _ := filepath.EvalSymlinks(filepath.Join(path, "ddc"))
 		d := display{ID: p.Name(), Name: port, connector: port, hint: "无 DDC 接口"}
-		if m := i2c.FindStringSubmatch(filepath.Base(target)); m != nil {
-			d.bus = m[1]
-			d.ID += ":" + d.bus
+		if bus := connectorBus(path); bus != "" {
+			d.bus = bus
+			d.ID += ":" + bus
 			d.hint = ""
 		}
 		external = append(external, d)
@@ -121,10 +109,31 @@ func discover(base, drm, primary, selected string) screens {
 	return result
 }
 
+// Some drivers expose the adapter as a child, without a ddc symlink.
+// Do not guess across connectors or choose arbitrarily among multiple buses.
+func connectorBus(path string) string {
+	if target, err := filepath.EvalSymlinks(filepath.Join(path, "ddc")); err == nil {
+		if m := i2c.FindStringSubmatch(filepath.Base(target)); m != nil {
+			return m[1]
+		}
+	}
+	entries, _ := os.ReadDir(path)
+	bus := ""
+	for _, entry := range entries {
+		if m := i2c.FindStringSubmatch(entry.Name()); m != nil {
+			if bus != "" {
+				return ""
+			}
+			bus = m[1]
+		}
+	}
+	return bus
+}
+
 func parseVCP(output, code string) (int, int, error) {
 	for _, line := range strings.Split(output, "\n") {
 		f := strings.Fields(line)
-		if len(f) < 4 || f[0] != "VCP" || !strings.EqualFold(f[1], code) {
+		if len(f) < 4 || f[0] != "VCP" || !strings.EqualFold(strings.TrimPrefix(strings.ToLower(f[1]), "0x"), code) {
 			continue
 		}
 		if code == "10" && f[2] == "C" && len(f) >= 5 {
@@ -152,9 +161,12 @@ func (d display) ddc(args ...string) (string, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "ddcutil", append([]string{"--bus", d.bus, "--terse"}, args...)...)
-	out, err := cmd.Output()
+	out, err := cmd.CombinedOutput()
 	if err != nil {
-		return "", errors.New("DDC/CI 操作失败，请检查显示器设置与 I²C 权限")
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		return "", fmt.Errorf("DDC/CI i2c-%s: %w %s", d.bus, err, strings.TrimSpace(string(out)))
 	}
 	return string(out), nil
 }
@@ -206,8 +218,25 @@ func (d display) change(key, arg string) error {
 	if err != nil {
 		return err
 	}
-	_, err = d.ddc("setvcp", "10", strconv.Itoa(value))
-	return err
+	return d.writeDDC(value)
+}
+
+func (d display) writeDDC(value int) error {
+	_, err := d.ddc("setvcp", "10", strconv.Itoa(value))
+	if err != nil {
+		return err
+	}
+	for _, wait := range []time.Duration{120, 300, 600} {
+		time.Sleep(wait * time.Millisecond)
+		n, _, err := d.readVCP("10")
+		if err == nil && n == value {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return fmt.Errorf("DDC/CI i2c-%s: brightness %d not applied", d.bus, value)
 }
 
 func (d display) status(result map[string]any, key string) {
@@ -232,15 +261,22 @@ func (d display) status(result map[string]any, key string) {
 		if _, err := exec.LookPath("ddcutil"); err != nil {
 			hint = "需安装 ddcutil"
 		} else {
-			if key == "pad" {
-				if v, _, err := d.readVCP("D6"); err == nil {
-					result["power"] = v == 1
-				}
-			}
+			// A monitor may support brightness without supporting the power VCP.
 			if v, m, err := d.readVCP("10"); err == nil {
 				result[key] = (v*100 + m/2) / m
 			} else {
+				result[key+"_diagnostic"] = err.Error()
 				hint = "检查 DDC/CI"
+				if strings.Contains(err.Error(), "EACCES") || strings.Contains(err.Error(), "Permission denied") {
+					hint = "I²C 权限不足"
+				} else if _, stat := os.Stat("/dev/i2c-" + d.bus); os.IsNotExist(stat) {
+					hint = "缺少 i2c-dev"
+				}
+			}
+			if key == "pad" && hint != "I²C 权限不足" && hint != "缺少 i2c-dev" {
+				if v, _, err := d.readVCP("D6"); err == nil {
+					result["power"] = v == 1
+				}
 			}
 		}
 	}
@@ -254,4 +290,8 @@ func (s screens) snapshot() map[string]any {
 	s.main.status(result, "main")
 	s.pad.status(result, "pad")
 	return result
+}
+
+func monitors(selected string) screens {
+	return discover(root, "/sys/class/drm", primaryConnector(), selected)
 }

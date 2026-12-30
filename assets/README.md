@@ -18,10 +18,14 @@
 | clownfish.png | [128756](https://images.pexels.com/photos/128756/pexels-photo-128756.jpeg) | [Pexels License](https://www.pexels.com/license/) |
 | tang.png | [1524704796725-9fc3044a58b2](https://images.unsplash.com/photo-1524704796725-9fc3044a58b2) | [Unsplash License](https://unsplash.com/license) |
 
+## Golden arowana · 过背金龙
+
+`arowana.png` is adapted from [Quá bối](https://commons.wikimedia.org/wiki/File:Qu%C3%A1_b%E1%BB%91i.JPG) by [Duyphuong](https://vi.wikipedia.org/wiki/User:Phuongcacanh), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The fish was masked, cropped, mirrored and color graded, with the barbels retouched. The app animates the body and tail. The same attribution applies to the aquarium screenshots.
+
 ## 自制鱼缸素材
 
-`aquarium.jpg` 为程序渲染的玻璃缸、假山和碎石底床。`grass.png`、`coral.png` 和 `fern.png` 为分层水草，`caustics.png` 为透明水纹光照贴图。增氧机和气泡由 Cairo 实时绘制。
+`aquarium.jpg` 为程序渲染的玻璃缸、假山和碎石底床。`grass.png`、`coral.png` 和 `fern.png` 为分层水草，`caustics.png` 为透明水纹光照贴图。增氧机和气泡由 Go 和 Ebitengine 实时绘制。
 
-新增的鱼类贴图按黄吊（`yellow.png`）、铜带蝴蝶鱼（`butterfly.png`）、皇家拟雀鲷（`gramma.png`）和青绿光鳃鱼（`chromis.png`）的外形绘制。雪球虾的甲壳、触须和步足由 Cairo 实时绘制。
+新增的鱼类贴图按黄吊（`yellow.png`）、铜带蝴蝶鱼（`butterfly.png`）、皇家拟雀鲷（`gramma.png`）和青绿光鳃鱼（`chromis.png`）的外形绘制。
 
 `mist.png` 为程序生成的无缝云雾纹理，叠加在实景背景上。

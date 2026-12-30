@@ -1,12 +1,14 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Install](#install) · [Release notes](docs/v1.0.0.md)
+**English** · [简体中文](README.zh-CN.md) · [Install](#install) · [Release notes](docs/v2.0.0-beta.1.md)
+
+**v2.0.0-beta.1** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
-![DeskMate on Linux showing six species of tropical fish, snowball shrimp and two display controls](docs/screenshots/en/tank.png)
+![DeskMate on Linux showing a golden arowana and six smaller tropical fish species and two display controls](docs/screenshots/en/tank.png)
 
-The **Aquarium** tab opens the aquarium. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. Watch the shrimp forage on the gravel as the plants sway with the light.
+The **Aquarium** tab opens the aquarium. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. A golden arowana cruises above the smaller fish and turns toward the food.
 
 ## Weather and clock
 
@@ -32,18 +34,18 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Linux x86-64, GTK 4.12+ | `deskmate_1.0.0_amd64.deb` | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | `DeskMate-1.0.0-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
+| Linux x86-64, X11 or XWayland | `deskmate-preview_2.0.0~beta.1_amd64.deb` | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-beta.1-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
 
-Download the package for your system from the repository's [Releases](https://github.com/PeterChenJian/DeskMate/releases/latest) page. The release includes `SHA256SUMS`.
+Build the preview with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/preview/`. The [stable release](https://github.com/PeterChenJian/DeskMate/releases/latest) is packaged separately.
 
-**Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** or **桌面伴侣** in Applications.
+**Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate Preview** in Applications.
 
 ```sh
-sudo apt install ./deskmate_1.0.0_amd64.deb
+sudo apt install ./deskmate-preview_2.0.0~beta.1_amd64.deb
 ```
 
-**macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.
+**macOS** — Open the disk image and drag DeskMate Preview into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.
 
 ## Set up a second display on Linux
 
@@ -53,20 +55,18 @@ sudo apt install ./deskmate_1.0.0_amd64.deb
 
 ## Build from source on Ubuntu
 
-Run these commands from the repository root with Go 1.20 or newer. The user install copies the app to `~/.local/bin/deskmate` and registers a desktop launcher. Moving the source directory afterward is safe.
+Run these commands from the repository root with Go 1.25 or newer. The user install copies the app to `~/.local/bin/deskmate-preview` and registers a desktop launcher. Moving the source directory afterward is safe.
 
 ```sh
-sudo apt install golang-go python3-gi python3-cairo python3-pil gir1.2-gtk-4.0 pkexec systemd
+sudo apt install fonts-dejavu-core fonts-noto-cjk pkexec systemd ddcutil
 go test ./...
-python3 -B -m unittest discover
-go build -o deskmate .
 ./install.sh
 ```
 
-Use `./deskmate status` to inspect detected displays and `./deskmate --version` to check the build. See the [packaging guide](packaging/README.md) for DEB and DMG builds.
+Use `~/.local/bin/deskmate-preview status` to inspect detected displays and `~/.local/bin/deskmate-preview --version` to check the build. See the [packaging guide](packaging/README.md) for DEB and DMG builds.
 
 ## Data and credits
 
-The Linux app saves the last city, tab and language preference in `~/.config/deskmate/widget.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
+The Linux app saves the last city, tab and language preference in `~/.config/deskmate/widget-v2.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
 
-**Search keywords** — multilingual desktop widget, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, GTK4, Go, flip clock, animated weather, virtual aquarium, snowball shrimp.
+**Search keywords** — multilingual desktop widget, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, Ebitengine, Go, flip clock, animated weather, virtual aquarium, golden arowana.

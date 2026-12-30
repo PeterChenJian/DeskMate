@@ -47,7 +47,9 @@
     "installDDC": "Install ddcutil",
     "checkDDC": "Check DDC/CI",
     "seconds": "s",
-    "weekdays": "Mon Tue Wed Thu Fri Sat Sun"
+    "weekdays": "Mon Tue Wed Thu Fri Sat Sun",
+    "denied": "I²C access denied",
+    "module": "Load i2c-dev"
   },
   "zh-CN": {
     "native": "简体中文",
@@ -97,7 +99,9 @@
     "installDDC": "需安装 ddcutil",
     "checkDDC": "检查 DDC/CI",
     "seconds": "秒",
-    "weekdays": "星期一 星期二 星期三 星期四 星期五 星期六 星期日"
+    "weekdays": "星期一 星期二 星期三 星期四 星期五 星期六 星期日",
+    "denied": "I²C 权限不足",
+    "module": "缺少 i2c-dev"
   },
   "zh-TW": {
     "native": "繁體中文",
@@ -147,7 +151,9 @@
     "installDDC": "需安裝 ddcutil",
     "checkDDC": "檢查 DDC/CI",
     "seconds": "秒",
-    "weekdays": "星期一 星期二 星期三 星期四 星期五 星期六 星期日"
+    "weekdays": "星期一 星期二 星期三 星期四 星期五 星期六 星期日",
+    "denied": "I²C 權限不足",
+    "module": "缺少 i2c-dev"
   },
   "ja": {
     "native": "日本語",
@@ -197,7 +203,9 @@
     "installDDC": "ddcutil が必要",
     "checkDDC": "DDC/CI を確認",
     "seconds": "秒",
-    "weekdays": "月曜日 火曜日 水曜日 木曜日 金曜日 土曜日 日曜日"
+    "weekdays": "月曜日 火曜日 水曜日 木曜日 金曜日 土曜日 日曜日",
+    "denied": "I²C 権限なし",
+    "module": "要 i2c-dev"
   },
   "ko": {
     "native": "한국어",
@@ -247,7 +255,9 @@
     "installDDC": "ddcutil 설치",
     "checkDDC": "DDC/CI 확인",
     "seconds": "초",
-    "weekdays": "월요일 화요일 수요일 목요일 금요일 토요일 일요일"
+    "weekdays": "월요일 화요일 수요일 목요일 금요일 토요일 일요일",
+    "denied": "I²C 권한 없음",
+    "module": "필요 i2c-dev"
   },
   "es": {
     "native": "Español",
@@ -297,7 +307,9 @@
     "installDDC": "Instala ddcutil",
     "checkDDC": "Revisa DDC/CI",
     "seconds": "s",
-    "weekdays": "lunes martes miércoles jueves viernes sábado domingo"
+    "weekdays": "lunes martes miércoles jueves viernes sábado domingo",
+    "denied": "Sin acceso I²C",
+    "module": "Cargar i2c-dev"
   },
   "fr": {
     "native": "Français",
@@ -347,7 +359,9 @@
     "installDDC": "Installer ddcutil",
     "checkDDC": "Vérifier DDC/CI",
     "seconds": "s",
-    "weekdays": "lundi mardi mercredi jeudi vendredi samedi dimanche"
+    "weekdays": "lundi mardi mercredi jeudi vendredi samedi dimanche",
+    "denied": "Accès I²C refusé",
+    "module": "Charger i2c-dev"
   },
   "de": {
     "native": "Deutsch",
@@ -397,7 +411,9 @@
     "installDDC": "ddcutil installieren",
     "checkDDC": "DDC/CI prüfen",
     "seconds": "s",
-    "weekdays": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag"
+    "weekdays": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag",
+    "denied": "I²C-Zugriff fehlt",
+    "module": "Laden i2c-dev"
   },
   "pt-BR": {
     "native": "Português (Brasil)",
@@ -447,7 +463,9 @@
     "installDDC": "Instale ddcutil",
     "checkDDC": "Verifique DDC/CI",
     "seconds": "s",
-    "weekdays": "segunda terça quarta quinta sexta sábado domingo"
+    "weekdays": "segunda terça quarta quinta sexta sábado domingo",
+    "denied": "Sem acesso I²C",
+    "module": "Carregar i2c-dev"
   },
   "ru": {
     "native": "Русский",
@@ -497,6 +515,8 @@
     "installDDC": "Установите ddcutil",
     "checkDDC": "Проверьте DDC/CI",
     "seconds": "с",
-    "weekdays": "пн вт ср чт пт сб вс"
+    "weekdays": "пн вт ср чт пт сб вс",
+    "denied": "Нет доступа I²C",
+    "module": "Загрузите i2c-dev"
   }
 }

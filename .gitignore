@@ -7,3 +7,5 @@ git_info.txt
 __pycache__/
 *.pyc
 .DS_Store
+
+/deskmate-preview
