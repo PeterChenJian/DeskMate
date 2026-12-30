@@ -28,7 +28,7 @@
 
 ## 安装
 
-在仓库的 **Releases** 页面下载对应的安装包。每次发布附带 `SHA256SUMS` 校验文件。以上截图来自 Linux 版。
+在仓库的 [Releases](https://github.com/PeterChenJian/DeskMate/releases/latest) 页面下载对应的安装包。每次发布附带 `SHA256SUMS` 校验文件。以上截图来自 Linux 版。
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |

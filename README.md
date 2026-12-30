@@ -35,7 +35,7 @@ The screenshots above show the Linux build.
 | Linux x86-64, GTK 4.12+ | `deskmate_1.0.0_amd64.deb` | Independent brightness and secondary power where supported |
 | macOS 13+, Apple Silicon and Intel | `DeskMate-1.0.0-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
 
-Download the package for your system from the repository's **Releases** page. The release includes `SHA256SUMS`.
+Download the package for your system from the repository's [Releases](https://github.com/PeterChenJian/DeskMate/releases/latest) page. The release includes `SHA256SUMS`.
 
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** or **桌面伴侣** in Applications.
 
