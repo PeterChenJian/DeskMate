@@ -24,12 +24,22 @@
 
 ## 自制鱼缸素材
 
-`aquarium.jpg` 为程序渲染的玻璃缸、假山和碎石底床。`grass.png`、`coral.png` 和 `fern.png` 为分层水草，`caustics.png` 为透明水纹光照贴图。增氧机和气泡由 Go 和 Ebitengine 实时绘制。
+`aquarium.jpg` 为程序渲染的玻璃缸、假山和碎石底床。`grass.png`、`moss.png`、`broad.png` 和 `fern.png` 为分层水草，`caustics.png` 为透明水纹光照贴图。气管和气泡石使用自制的 `diffuser.png`，气泡使用 `bubble.png`，由 Go 和 Ebitengine 实时控制。
 
-新增的鱼类贴图按黄吊（`yellow.png`）、铜带蝴蝶鱼（`butterfly.png`）、皇家拟雀鲷（`gramma.png`）和青绿光鳃鱼（`chromis.png`）的外形绘制。
 
 `mist.png` 为程序生成的无缝云雾纹理，叠加在实景背景上。
 
 ## 高清屏保
 
-`hd/` 内的天气照片由上表同源照片裁切至 3840×2400，金龙鱼沿用上述作者署名和 CC BY 3.0 授权。鱼缸底景按 4096×2016 重新渲染，并重新绘制了水草和四种热带鱼。`hd/vapor.png` 为程序生成的无缝云雾纹理。
+`hd/` 内的天气照片由上表同源照片裁切至 3840×2400，金龙鱼沿用上述作者署名和 CC BY 3.0 授权。鱼缸底景按 4096×2016 重新渲染，水草与增氧装置为程序绘制，四种热带鱼的照片来源见下表。`hd/vapor.png` 为程序生成的无缝云雾纹理。
+
+## Fish photography · 鱼类摄影
+
+The widget and HD textures below are cropped, masked, rotated, color adjusted and, except for the chromis, mirrored from Wikimedia Commons. Credits also apply to screenshots.
+
+| Texture | Photographer and source | License |
+| --- | --- | --- |
+| butterfly.png | [BS Turner Hof](https://commons.wikimedia.org/wiki/File:Chelmon_rostratus_Kupferstreifen-Pinzettfisch.jpg) | Public domain |
+| chromis.png | [© Debra Baker, Kiribati](https://commons.wikimedia.org/wiki/File:Blue-green_Chromis,_Kiribati_imported_from_iNaturalist_photo_345755248.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| yellow.png | [Adrian Pingstone](https://commons.wikimedia.org/wiki/File:Yellow.tang.arp.jpg) | Public domain |
+| gramma.png | [Smithsonian Institution](https://commons.wikimedia.org/wiki/File:Gramma_loreto,_Adult_%28Royal_Gramma%29.jpg) | No known copyright restrictions |

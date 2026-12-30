@@ -28,18 +28,19 @@ var icon []byte
 var shaderCode []byte
 
 type renderer struct {
-	fonts       []*txt.GoTextFaceSource
-	cjkLoaded   bool
-	chrome      *e.Image
-	cacheKey    string
-	revision    int
-	pictures    map[string]*e.Image
-	panel, card *e.Image
-	shade, dial *e.Image
-	skies       map[string]chan *image.RGBA
-	shader      *e.Shader
-	wake        chan time.Duration
-	interval    time.Duration
+	outlines                map[string]contour
+	fonts                   []*txt.GoTextFaceSource
+	cjkLoaded               bool
+	chrome                  *e.Image
+	cacheKey                string
+	revision                int
+	pictures                map[string]*e.Image
+	panel, card             *e.Image
+	shade, dial, floorShade *e.Image
+	skies                   map[string]chan *image.RGBA
+	shader                  *e.Shader
+	wake                    chan time.Duration
+	interval                time.Duration
 }
 
 const (
@@ -110,6 +111,14 @@ func (g *renderer) pic(name string) *e.Image {
 	img, _, err := image.Decode(f)
 	if err != nil {
 		panic(err)
+	}
+	id := strings.TrimSuffix(strings.TrimPrefix(name, "hd/"), ".png")
+	switch id {
+	case "arowana", "chromis", "butterfly", "gramma", "yellow", "tang", "clownfish":
+		if g.outlines == nil {
+			g.outlines = make(map[string]contour)
+		}
+		g.outlines[id] = outline(img)
 	}
 	g.pictures[name] = e.NewImageFromImage(img)
 	return g.pictures[name]
