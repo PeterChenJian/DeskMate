@@ -1,6 +1,6 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Install](#install) · [Release notes](docs/v2.0.0-beta.1.md)
+**English** · [简体中文](README.zh-CN.md) · [Download preview](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.0.0-beta.1) · [Install](#install) · [Release notes](docs/v2.0.0-beta.1.md)
 
 **v2.0.0-beta.1** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
 
@@ -16,7 +16,7 @@ The **Aquarium** tab opens the aquarium. Click anywhere in the water to drop foo
 
 Search by city name or pinyin. The backdrop follows local sunrise, sunset, cloud cover and precipitation. DeskMate refreshes conditions every 15 minutes while the tab is open. The photographs illustrate conditions and may show another location.
 
-![An overcast evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/en/weather.png)
+![A partly cloudy evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/en/weather.png)
 
 ### Flip clock
 

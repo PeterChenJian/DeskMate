@@ -1,6 +1,6 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [安装](#安装) · [更新记录](docs/v2.0.0-beta.1.md)
+[English](README.md) · **简体中文** · [下载预览版](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.0.0-beta.1) · [安装](#安装) · [更新记录](docs/v2.0.0-beta.1.md)
 
 **v2.0.0-beta.1** 使用 Go 和 Ebitengine，预览版使用独立启动项和配置，可与 v1 并存。
 
@@ -16,7 +16,7 @@
 
 输入城市名或拼音查询。天气页每 15 分钟更新一次，背景随当地日出、日落、云量和降水变化。照片用于表现天气状况，并非查询地点的实时影像。
 
-![上海阴天的天气页，显示当地时间、气温、湿度和风速](docs/screenshots/weather.png)
+![上海多云的天气页，显示当地时间、气温、湿度和风速](docs/screenshots/weather.png)
 
 ### 翻页时钟
 
