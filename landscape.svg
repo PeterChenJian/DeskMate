@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="144" viewBox="0 0 420 144">
+ <defs>
+  <linearGradient id="sky" x2="0.12" y2="1">
+   <stop stop-color="#8786ef"/><stop offset=".46" stop-color="#ecadce"/><stop offset=".77" stop-color="#ffce96"/>
+  </linearGradient>
+  <linearGradient id="hill" x2=".95" y2=".3"><stop stop-color="#6555b5"/><stop offset="1" stop-color="#a866aa"/></linearGradient>
+  <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#ffd1b3"/><stop offset="1" stop-color="#a596ed"/></linearGradient>
+  <clipPath id="frame"><rect width="420" height="144" rx="19"/></clipPath>
+  <path id="pine" d="M0 0l-3 9 2-1-4 9 3-1-5 10h14L2 16l3 1-4-9 2 1z"/>
+ </defs>
+ <g clip-path="url(#frame)">
+  <rect width="420" height="144" fill="url(#sky)"/>
+  <circle cx="266" cy="68" r="52" fill="#ffe2c3" opacity=".16"/>
+  <circle cx="266" cy="68" r="37" fill="#fff1ce" opacity=".23"/>
+  <circle cx="266" cy="68" r="26" fill="#fff5ce"/>
+  <path fill="#fff4e7" opacity=".5" d="M12 32q34 -4 57 -1l29 2H12M307 38q21 -3 32 -1l46 2h-78M105 54l65 -2 31 3z"/>
+  <path d="M0 76L74 43 112 69 143 59 213 87 234 80 275 91 334 63 356 69 420 37V110H0" fill="#c983ae"/>
+  <path fill="url(#hill)" d="M0 51Q46 48 110 77T255 98L325 82 360 62 420 48V115H0"/>
+  <path fill="url(#lake)" d="M0 98H420V144H0z"/>
+  <path stroke="#fff1d2" stroke-linecap="round" stroke-width="2" d="M234 99h60m-49 5h32m-21 6h36m-60 5h35m-16 7h30m-21 8h13"/>
+  <path fill="#51479f" d="M0 62Q52 63 132 94L208 107H0M420 65Q380 68 340 93L296 101H420"/>
+  <g fill="#302e71">
+   <path d="M0 78Q48 92 110 111L195 123 143 126 222 144H0M420 83L380 101 306 119 349 123 283 144H420"/>
+   <use href="#pine" x="30" y="66"/><use href="#pine" x="42" y="72"/><use href="#pine" x="62" y="76"/><use href="#pine" x="86" y="87"/>
+   <use href="#pine" x="398" y="69"/><use href="#pine" x="388" y="78"/><use href="#pine" x="367" y="84"/>
+  </g>
+  <path fill="none" stroke="#51447f" stroke-linecap="round" stroke-width="1.6" d="M163 34q5 0 8 4 2-5 7-6m10-9q4 0 6 3 2-4 6-4m-2 22q3 0 5 2 1-3 4-4"/>
+ </g>
+</svg>

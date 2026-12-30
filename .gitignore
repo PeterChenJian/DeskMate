@@ -1,0 +1,9 @@
+/deskmate
+
+/dist/
+git_info.txt
+.env
+.env.*
+__pycache__/
+*.pyc
+.DS_Store
