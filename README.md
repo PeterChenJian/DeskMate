@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.0-beta.3.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.0-beta.4.md)
 
-**v2.0.0-beta.3** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
+**v2.0.0-beta.4** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -46,15 +46,15 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Linux x86-64, X11 or XWayland | `deskmate-preview_2.0.0.beta.3_amd64.deb` | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-beta.3-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
+| Linux x86-64, X11 or XWayland | `deskmate-preview_2.0.0.beta.4_amd64.deb` | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-beta.4-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
 
 Build the preview with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/preview/`. The [stable release](https://github.com/PeterChenJian/DeskMate/releases/latest) is packaged separately.
 
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate Preview** in Applications.
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0.beta.3_amd64.deb
+sudo apt install ./deskmate-preview_2.0.0.beta.4_amd64.deb
 ```
 
 **macOS** — Open the disk image and drag DeskMate Preview into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.

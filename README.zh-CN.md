@@ -1,8 +1,8 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.0-beta.3.md)
+[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.0-beta.4.md)
 
-**v2.0.0-beta.3** 使用 Go 和 Ebitengine，预览版使用独立启动项和配置，可与 v1 并存。
+**v2.0.0-beta.4** 使用 Go 和 Ebitengine，预览版使用独立启动项和配置，可与 v1 并存。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
@@ -46,13 +46,13 @@
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0.beta.3_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
-| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-beta.3-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
+| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0.beta.4_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
+| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-beta.4-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
 **Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣预览版」或「DeskMate Preview」。
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0.beta.3_amd64.deb
+sudo apt install ./deskmate-preview_2.0.0.beta.4_amd64.deb
 ```
 
 **macOS** 打开磁盘映像，将 DeskMate Preview 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。独立副屏电源开关目前仅在 Linux 版提供。
