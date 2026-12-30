@@ -29,8 +29,10 @@ type result struct {
 	query string
 }
 type widget struct {
-	saver saverState
-	zone  *time.Location
+	deviceOffset int
+	pressed      string
+	saver        saverState
+	zone         *time.Location
 	prefs
 	path, locale, menu, drag                                 string
 	dict                                                     map[string]map[string]string
@@ -208,18 +210,31 @@ func (g *widget) click() error {
 		g.saverClick()
 		return nil
 	}
+	action := g.action()
 	if g.menu != "" {
-		if g.menu == "language" && hit(792, 106, 288, 286) {
-			code := codes[(g.y-106)/26]
-			g.language(code)
-			g.save()
-			g.lastQuery = time.Time{}
-		} else if g.menu == "device" && hit(729, 151, 350, 28*len(g.choices())) {
-			g.selected = g.choices()[(g.y-151)/28].ID
-			g.request("", "")
-		}
+		previous := g.menu
 		g.menu = ""
-		return nil
+		if action == previous {
+			return nil
+		}
+		if action == "" {
+			if previous == "language" {
+				for i, code := range codes {
+					if languageButton(i).contains(g) {
+						g.language(code)
+						g.save()
+						g.lastQuery = time.Time{}
+						break
+					}
+				}
+			} else if previous == "device" {
+				if i := g.deviceAt(); i >= 0 {
+					g.selected = g.choices()[i].ID
+					g.request("", "")
+				}
+			}
+			return nil
+		}
 	}
 	if g.Page == "weather" && hit(44, 88, 215, 38) {
 		g.input.Focus()
@@ -228,21 +243,29 @@ func (g *widget) click() error {
 	}
 	g.input.Blur()
 	switch {
-	case hit(1055, 12, 44, 48):
+	case action == "close":
 		return e.Termination
-	case hit(930, 12, 125, 48):
-		g.menu = "language"
-	case hit(21, 16, 672, 40):
-		g.Page = []string{"clock", "weather", "tank"}[(g.x-21)/224]
-		g.save()
-	case hit(852, 12, 76, 48):
+	case action == "minimize":
+		e.MinimizeWindow()
+	case action == "language" || action == "device":
+		g.menu = action
+		g.deviceOffset = 0
+	case action == "clock" || action == "weather" || action == "tank":
+		if g.Page != action {
+			g.Page = action
+			g.save()
+		}
+	case action == "preview":
+		g.launchSaver()
+		if g.saver.cancel == nil {
+			g.menu = "saver"
+		}
+	case action == "saver":
 		g.menu = "saver"
 		g.saver.lastCheck = time.Time{}
-	case hit(710, 12, 142, 48):
-		if runtime.GOOS == "darwin" && hit(789, 16, 63, 40) {
-			go exec.Command("open", "x-apple.systempreferences:com.apple.Displays-Settings.extension").Run()
-			break
-		}
+	case action == "displays":
+		go exec.Command("open", "x-apple.systempreferences:com.apple.Displays-Settings.extension").Run()
+	case action == "window":
 		g.drag = "window"
 		g.dx, g.dy = g.x, g.y
 	case g.Page == "weather" && hit(264, 88, 145, 38):
@@ -253,20 +276,27 @@ func (g *widget) click() error {
 		} else {
 			g.feed(float64(g.x-21), float64(g.y-68))
 		}
-	case !g.busy && hit(1020, 255, 60, 44):
-		if power, ok := g.devices["power"].(bool); ok {
-			if power {
-				g.request("power", "4")
-			} else {
-				g.request("power", "0")
-			}
+	case action == "power":
+		if g.devices["power"] == true {
+			g.request("power", "4")
+		} else {
+			g.request("power", "0")
 		}
-	case !g.busy && hit(775, 245, 155, 60) && (len(g.choices()) > 1 || (len(g.choices()) > 0 && g.devices["pad_id"] == nil)):
-		g.menu = "device"
-	case !g.busy:
-		for i, key := range []string{"main", "pad"} {
-			if _, ok := g.devices[key].(int); ok && hit(764, 164+172*i, 277, 44) && (i == 0 || g.devices["power"] != false) {
-				g.drag = key
+	case action == "main" || action == "pad":
+		g.drag = action
+	case action != "":
+		for _, key := range displayKeys {
+			if action == key+"+" || action == key+"-" {
+				step := 5
+				if action == key+"-" {
+					step = -5
+				}
+				n := g.devices[key].(int)
+				v := max(1, min(100, n+step))
+				if v != n {
+					g.devices[key] = v
+					g.request(key, fmt.Sprint(v))
+				}
 			}
 		}
 	}
@@ -344,10 +374,12 @@ func (g *widget) Update() error {
 		}
 	} else if !g.pollSaver(now) {
 		g.x, g.y = e.CursorPosition()
-		if inpututil.IsMouseButtonJustPressed(e.MouseButtonLeft) {
-			if err := g.click(); err != nil {
-				return err
-			}
+		if g.menu == "device" {
+			g.deviceScroll()
+		}
+		g.pointer()
+		if err := g.mouse(inpututil.IsMouseButtonJustPressed(e.MouseButtonLeft), inpututil.IsMouseButtonJustReleased(e.MouseButtonLeft)); err != nil {
+			return err
 		}
 		if g.drag != "" {
 			down := e.IsMouseButtonPressed(e.MouseButtonLeft)
@@ -357,7 +389,7 @@ func (g *widget) Update() error {
 					e.SetWindowPosition(x+g.x-g.dx, y+g.y-g.dy)
 				}
 			} else {
-				g.value = max(1, min(100, 1+((g.x-774)*99+130)/260))
+				g.value = brightnessAt(g.x)
 				if !down {
 					g.devices[g.drag] = g.value
 					g.request(g.drag, fmt.Sprint(g.value))
@@ -371,8 +403,17 @@ func (g *widget) Update() error {
 			g.edit()
 		} else if inpututil.IsKeyJustPressed(e.KeyEscape) {
 			g.menu = ""
+			g.pressed = ""
+		} else if g.menu == "" && g.drag == "" && g.pressed == "" {
+			for i, k := range []e.Key{e.Key1, e.Key2, e.Key3} {
+				if inpututil.IsKeyJustPressed(k) {
+					g.Page = toolbar[i].id
+					g.save()
+					break
+				}
+			}
 		}
-		if g.drag == "" && g.menu == "" && (now.Sub(g.lastPoll) > 20*time.Second || (!g.focused && e.IsFocused())) {
+		if g.pressed == "" && g.drag == "" && g.menu == "" && (now.Sub(g.lastPoll) > 20*time.Second || (!g.focused && e.IsFocused())) {
 			g.request("", "")
 		}
 		g.focused = e.IsFocused()

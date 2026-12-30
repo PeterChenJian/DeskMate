@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.0.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.1.md)
 
-**v2.0.0** runs on Go and Ebitengine. It keeps your v2 settings when upgrading.
+**v2.0.1** (local build) runs on Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -10,9 +10,11 @@ DeskMate puts a flip clock, local weather and a small aquarium beside your displ
 
 Fish keep their distance and eat only when a pellet meets their mouth. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. A golden arowana cruises above the smaller fish and turns toward the food.
 
+Drag the app name to move the widget. Click a scene or press **1**, **2** or **3** to switch between Clock, Weather and Aquarium. Drag a brightness slider or use **−** and **+** for five percentage point steps. The secondary display’s power switch remains available when its brightness controls are off on supported devices.
+
 ## Screen saver
 
-Open **Saver** in the top bar. Enable **Auto start**, choose a delay and select a screen. Choose **Current tab** or a specific scene. **Preview** works even with automatic activation off. To return to the widget, move your mouse or press any key.
+Use **▶** to start a preview immediately, or open **Saver** in the top bar to configure it. Enable **Auto start**, choose a delay and select a screen. Choose **Current tab** or a specific scene. **Preview** works even with automatic activation off. To return to the widget, move your mouse or press any key.
 
 ![Screen saver preferences](docs/screenshots/en/saver.png)
 
@@ -32,13 +34,15 @@ Search by city name or pinyin. Scenes change every 36 seconds with a six-second 
 
 ### Flip clock
 
-Cyan and magenta accents frame the clock on black. Only the hour and minute cards flip. Seconds update quietly beside the date. Click the version number in the top bar to see the build time.
+Cyan and magenta accents frame the clock on black. Only the hour and minute cards flip. Seconds update quietly beside the date. Open **Language** to see the version and build time.
 
 ![A 24-hour flip clock with seconds below the cards](docs/screenshots/en/clock.png)
 
 ## Language
 
-DeskMate follows your system language and falls back to English. Click the **version number → Language** to choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Brazilian Portuguese or Russian. Your choice is saved. Select **System default** to follow your computer again.
+DeskMate follows your system language and falls back to English. Click **Language** in the top bar to choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Brazilian Portuguese or Russian. Your choice is saved. Select **System default** to follow your computer again.
+
+![Language settings and build information](docs/screenshots/en/language.png)
 
 ## Install
 
@@ -48,15 +52,15 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Linux x86-64, X11 or XWayland | `deskmate_2.0.0_amd64.deb` | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
+| Linux x86-64, X11 or XWayland | `deskmate_2.0.1_amd64.deb` | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.1-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
 
 Build the packages with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/stable/`. See [GitHub Releases](https://github.com/PeterChenJian/DeskMate/releases/latest) for downloads.
 
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** in Applications.
 
 ```sh
-sudo apt install ./deskmate_2.0.0_amd64.deb
+sudo apt install ./deskmate_2.0.1_amd64.deb
 ```
 
 **macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.

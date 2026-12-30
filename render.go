@@ -11,7 +11,7 @@ import (
 	_ "image/png"
 	"math"
 	"os"
-	"runtime"
+
 	"strings"
 	"time"
 
@@ -28,6 +28,7 @@ var icon []byte
 var shaderCode []byte
 
 type renderer struct {
+	brand                   *e.Image
 	grainMask               *e.Image
 	outlines                map[string]contour
 	fonts                   []*txt.GoTextFaceSource
@@ -56,6 +57,7 @@ func (g *renderer) initGraphics() error {
 		return err
 	}
 	e.SetWindowIcon([]image.Image{ic})
+	g.brand = e.NewImageFromImage(ic)
 	g.shader, err = e.NewShader(shaderCode)
 	if err != nil {
 		return err
@@ -176,19 +178,18 @@ func (g *renderer) label(dst *e.Image, s string, x, y, size, limit float64, c in
 	if s == "" {
 		return
 	}
-	face := txt.Face(&txt.GoTextFace{Source: g.fonts[0], Size: size})
-	if strings.IndexFunc(s, func(r rune) bool { return r > 0x2fff }) >= 0 {
-		g.loadCJK()
-		faces := []txt.Face{face}
-		for _, f := range g.fonts[1:] {
-			faces = append(faces, &txt.GoTextFace{Source: f, Size: size})
-		}
-		if f, err := txt.NewMultiFace(faces...); err == nil {
-			face = f
-		}
-	}
+	g.textAt(dst, s, x, y, size, limit, c, txt.AlignCenter)
+}
+func (g *renderer) left(dst *e.Image, s string, x, y, size, limit float64, c int) {
+	g.textAt(dst, s, x, y, size, limit, c, txt.AlignStart)
+}
+func (g *renderer) right(dst *e.Image, s string, x, y, size, limit float64, c int) {
+	g.textAt(dst, s, x, y, size, limit, c, txt.AlignEnd)
+}
+func (g *renderer) textAt(dst *e.Image, s string, x, y, size, limit float64, c int, align txt.Align) {
+	face := g.faceFor(s, size)
 	op := &txt.DrawOptions{}
-	op.PrimaryAlign = txt.AlignCenter
+	op.PrimaryAlign = align
 	op.SecondaryAlign = txt.AlignCenter
 	if width, _ := txt.Measure(s, face, 0); width > limit {
 		op.GeoM.Scale(limit/width, limit/width)
@@ -304,127 +305,12 @@ func (g *widget) DrawFinalScreen(screen e.FinalScreen, offscreen *e.Image, geo e
 	screen.DrawImage(g.dial, &op)
 }
 
-func sun(dst *e.Image, x, y, r float64) {
-	ball(dst, x, y, r, white, 5)
-	for i := range 8 {
-		a := float64(i) * math.Pi / 4
-		u, v := math.Cos(a), math.Sin(a)
-		line(dst, x+u*(r+2), y+v*(r+2), x+u*(r+5), y+v*(r+5), 1.4, muted)
-	}
-}
-func (g *widget) controls(dst *e.Image) {
-	for i, k := range []string{"main", "pad"} {
-		y := float64(68 + 172*i)
-		round(dst, 713, float32(y), 376, 159, 18, 0x252630)
-		bg, fg := 0x413958, purple
-		if i == 1 {
-			bg, fg = 0x503735, 0xffad88
-		}
-		round(dst, 733, float32(y)+21, 40, 40, 12, bg)
-		round(dst, 742, float32(y)+33, 22, 15, 3, fg)
-		round(dst, 744, float32(y)+35, 18, 11, 2, bg)
-		line(dst, 747, y+51, 759, y+51, 2, fg)
-		title := g.t[k]
-		if i == 1 && (len(g.choices()) > 1 || (len(g.choices()) > 0 && g.devices["pad_id"] == nil)) {
-			line(dst, 912, y+31, 916, y+35, 1.8, purple)
-			line(dst, 916, y+35, 920, y+31, 1.8, purple)
-		}
-		g.label(dst, title, 847, y+33, 17, 134, white)
-		name, _ := g.devices[k+"_name"].(string)
-		if name == "" {
-			name = g.t["absent"]
-			if g.devices == nil {
-				name = g.t["detecting"]
-			} else if i == 1 && (len(g.choices()) > 1 || (len(g.choices()) > 0 && g.devices["pad_id"] == nil)) {
-				name = g.t["select"]
-			}
-		}
-		for h, key := range map[string]string{"I²C 权限不足": "denied", "缺少 i2c-dev": "module", "无 DDC 接口": "noBus", "检查 DDC/CI": "checkDDC", "需安装 ddcutil": "installDDC"} {
-			name = strings.ReplaceAll(name, h, g.t[key])
-		}
-		g.label(dst, name, 847, y+56, 13, 137, muted)
-		n, ok := g.devices[k].(int)
-		if g.drag == k {
-			n = g.value
-		}
-		value := g.t["unavailable"]
-		if ok {
-			value = fmt.Sprint(n, "%")
-		}
-		if i == 1 {
-			if power, exists := g.devices["power"].(bool); exists {
-				track := 0x515362
-				at := 1036.
-				if power {
-					track = 0x9176fa
-					at += 27
-				} else {
-					ok = false
-					value = g.t["off"]
-				}
-				round(dst, 1022, float32(y)+27, 55, 28, 14, track)
-				dot(dst, at, y+41, 11, white)
-			}
-		}
-		g.label(dst, value, 969, y+41, 18, 94, purple)
-		y += 118
-		sun(dst, 740, y, 4)
-		sun(dst, 1062, y, 7)
-		round(dst, 774, float32(y)-4, 260, 8, 4, 0x494958)
-		x := 774.
-		c := 0x656675
-		if ok {
-			x += 260 * float64(max(0, n-1)) / 99
-			c = 0xa897ff
-			line(dst, 774, y, x, y, 8, c)
-		}
-		dot(dst, x, y, 11, c)
-		dot(dst, x, y, 8, white)
-	}
-}
-func (g *widget) drawChrome(dst *e.Image) {
-	round(dst, 0, 0, 1110, 419, 25, 0x3e3d49)
-	round(dst, 1, 1, 1108, 417, 24, 0x17181f)
-	round(dst, 21, 16, 672, 40, 20, 0x252630)
-	for i, page := range []string{"clock", "weather", "tank"} {
-		x := 24 + i*224
-		c := muted
-		if page == g.Page {
-			round(dst, float32(x), 19, 218, 34, 17, purple)
-			c = 0x201c39
-		} else if g.inside(x, 19, 218, 34) {
-			round(dst, float32(x), 19, 218, 34, 17, 0x373743)
-		}
-		g.label(dst, g.t[page], float64(x+109), 36, 15, 205, c)
-	}
-	for i := range 6 {
-		dot(dst, 719+float64(i%2)*6, 30+float64(i/2)*6, 1.4, muted)
-	}
-	if runtime.GOOS == "darwin" {
-		g.label(dst, g.t["app"], 757, 36, 14, 55, white)
-		g.label(dst, g.t["displays"], 820, 36, 13, 59, purple)
-	} else {
-		g.label(dst, g.t["app"], 784, 36, 16, 103, white)
-	}
-	round(dst, 852, 19, 74, 34, 14, 0x423858)
-	g.label(dst, g.t["saver"], 889, 36, 14, 65, purple)
-	round(dst, 930, 19, 121, 34, 14, 0x333440)
-	g.label(dst, "v"+version, 990, 36, 14, 108, white)
-	dot(dst, 1076, 36, 16, 0x333440)
-	line(dst, 1072, 32, 1080, 40, 1.6, white)
-	line(dst, 1080, 32, 1072, 40, 1.6, white)
-	g.controls(dst)
-}
 func (g *widget) Draw(dst *e.Image) {
 	if g.saver.child {
 		g.drawView(dst)
 		return
 	}
-	hover := -1
-	if g.inside(21, 16, 672, 40) {
-		hover = (g.x - 21) / 224
-	}
-	key := fmt.Sprint(g.Page, g.locale, g.drag, hover, g.value, g.revision)
+	key := fmt.Sprint(g.Page, g.locale, g.drag, g.menu, g.pressed, g.action(), g.value, g.revision, g.busy, g.Saver.Enabled)
 	if key != g.cacheKey {
 		g.chrome.Clear()
 		g.drawChrome(g.chrome)
@@ -443,33 +329,27 @@ func (g *widget) Draw(dst *e.Image) {
 	if g.menu == "saver" {
 		g.drawSaverSettings(dst)
 	} else if g.menu == "language" {
-		round(dst, 786, 54, 300, 345, 15, 0x373847)
-		g.label(dst, g.t["updated"]+"  "+strings.ReplaceAll(updated, "T", " "), 936, 69, 12, 285, muted)
-		g.label(dst, g.t["language"], 936, 93, 15, 276, white)
-		for i, k := range codes {
-			s := g.t["auto"]
-			if i > 0 {
-				s = g.dict[k]["native"]
-			}
-			y := 106 + i*26
-			c := white
-			if g.Language == k {
-				round(dst, 792, float32(y), 288, 26, 10, purple)
-				c = 0x17181f
-			} else if g.inside(792, y, 288, 26) {
-				round(dst, 792, float32(y), 288, 26, 10, 0x555669)
-			}
-			g.label(dst, s, 936, float64(y+13), 14, 275, c)
-		}
+		g.languageMenu(dst)
 	} else if g.menu == "device" {
-		for i, d := range g.choices() {
-			y := 151 + i*28
-			round(dst, 729, float32(y), 350, 28, 7, 0x454553)
-			g.label(dst, d.Name, 904, float64(y+14), 15, 330, white)
+		g.deviceMenu(dst)
+	}
+	if g.menu == "" && time.Now().Before(g.errorUntil) {
+		round(dst, 715, 204, 370, 36, 12, 0x503735)
+		g.label(dst, g.t["displayError"], 900, 222, 14, 350, white)
+	}
+}
+
+func (g *renderer) faceFor(s string, size float64) txt.Face {
+	face := txt.Face(&txt.GoTextFace{Source: g.fonts[0], Size: size})
+	if strings.IndexFunc(s, func(r rune) bool { return r > 0x2fff }) >= 0 {
+		g.loadCJK()
+		faces := []txt.Face{face}
+		for _, f := range g.fonts[1:] {
+			faces = append(faces, &txt.GoTextFace{Source: f, Size: size})
+		}
+		if f, err := txt.NewMultiFace(faces...); err == nil {
+			face = f
 		}
 	}
-	if time.Now().Before(g.errorUntil) {
-		round(dst, 715, 362, 370, 36, 12, 0x503735)
-		g.label(dst, g.t["displayError"], 900, 380, 14, 350, white)
-	}
+	return face
 }
