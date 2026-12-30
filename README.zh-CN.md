@@ -1,8 +1,8 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [下载预览版](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.0.0-beta.1) · [安装](#安装) · [更新记录](docs/v2.0.0-beta.1.md)
+[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.0-beta.2.md)
 
-**v2.0.0-beta.1** 使用 Go 和 Ebitengine，预览版使用独立启动项和配置，可与 v1 并存。
+**v2.0.0-beta.2** 使用 Go 和 Ebitengine，预览版使用独立启动项和配置，可与 v1 并存。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
@@ -10,13 +10,25 @@
 
 打开 **鱼缸**，点击水中任意位置就能投喂，也可以点 **＋ 投喂** 从水面中央撒下饲料。金龙鱼在中上层巡游，和六种小型热带鱼一起追逐饲料，水草和灯光随水波摆动。
 
+## 屏保
+
+点击顶部 **屏保**，开启 **自动启动**，选择闲置时间和屏幕。内容可跟随当前页面，也可固定为时钟、天气或鱼缸。即使关闭自动启动，也能点击 **立即预览**。移动鼠标或按任意键即可返回组件。
+
+![屏保选项](docs/screenshots/saver.png)
+
+请保持程序运行。系统锁屏和休眠设置仍然有效。自动启动依赖 GNOME Mutter、X11 或 macOS 等系统提供的闲置检测。时钟在纯黑背景上居中显示，可关闭微移。天气和鱼缸全屏显示。
+
+鱼缸按电脑本地时间调整灯光，天气按查询城市的日出日落变化，普通组件和屏保使用相同的光效。下图从左到右模拟清晨、正午、傍晚和夜间。
+
+![鱼缸和天气在四个时段的光线变化](docs/screenshots/lighting.jpg)
+
 ## 天气和时钟
 
 ### 动态天气
 
 输入城市名或拼音查询。天气页每 15 分钟更新一次，背景随当地日出、日落、云量和降水变化。照片用于表现天气状况，并非查询地点的实时影像。
 
-![上海多云的天气页，显示当地时间、气温、湿度和风速](docs/screenshots/weather.png)
+![上海的天气页，显示当地时间、气温、湿度和风速](docs/screenshots/weather.png)
 
 ### 翻页时钟
 
@@ -34,13 +46,13 @@
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0.beta.1_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
-| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-beta.1-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
+| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0.beta.2_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
+| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-beta.2-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
 **Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣预览版」或「DeskMate Preview」。
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0.beta.1_amd64.deb
+sudo apt install ./deskmate-preview_2.0.0.beta.2_amd64.deb
 ```
 
 **macOS** 打开磁盘映像，将 DeskMate Preview 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。独立副屏电源开关目前仅在 Linux 版提供。

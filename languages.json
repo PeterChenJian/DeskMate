@@ -49,7 +49,18 @@
     "seconds": "s",
     "weekdays": "Mon Tue Wed Thu Fri Sat Sun",
     "denied": "I²C access denied",
-    "module": "Load i2c-dev"
+    "module": "Load i2c-dev",
+    "saver": "Saver",
+    "delay": "Idle time (minutes)",
+    "scene": "Content",
+    "follow": "Current tab",
+    "all": "All screens",
+    "drift": "Gently shift the clock to reduce burn-in",
+    "dismiss": "Move the mouse or press a key to exit",
+    "preview": "Preview",
+    "noIdle": "System idle detection unavailable. Preview only.",
+    "done": "Done",
+    "automatic": "Auto start"
   },
   "zh-CN": {
     "native": "简体中文",
@@ -101,7 +112,18 @@
     "seconds": "秒",
     "weekdays": "星期一 星期二 星期三 星期四 星期五 星期六 星期日",
     "denied": "I²C 权限不足",
-    "module": "缺少 i2c-dev"
+    "module": "缺少 i2c-dev",
+    "saver": "屏保",
+    "delay": "闲置时间（分钟）",
+    "scene": "屏保内容",
+    "follow": "跟随当前页面",
+    "all": "全部屏幕",
+    "drift": "时钟微移，降低烧屏风险",
+    "dismiss": "移动鼠标或按任意键退出屏保",
+    "preview": "立即预览",
+    "noIdle": "系统不支持闲置检测，仅可手动预览",
+    "done": "完成",
+    "automatic": "自动启动"
   },
   "zh-TW": {
     "native": "繁體中文",
@@ -153,7 +175,18 @@
     "seconds": "秒",
     "weekdays": "星期一 星期二 星期三 星期四 星期五 星期六 星期日",
     "denied": "I²C 權限不足",
-    "module": "缺少 i2c-dev"
+    "module": "缺少 i2c-dev",
+    "saver": "螢幕保護",
+    "delay": "閒置時間（分鐘）",
+    "scene": "螢幕保護內容",
+    "follow": "跟隨目前頁面",
+    "all": "全部螢幕",
+    "drift": "時鐘微移，降低烙印風險",
+    "dismiss": "移動滑鼠或按任意鍵退出",
+    "preview": "立即預覽",
+    "noIdle": "無法偵測閒置時間，僅能預覽",
+    "done": "完成",
+    "automatic": "自動啟動"
   },
   "ja": {
     "native": "日本語",
@@ -205,7 +238,18 @@
     "seconds": "秒",
     "weekdays": "月曜日 火曜日 水曜日 木曜日 金曜日 土曜日 日曜日",
     "denied": "I²C 権限なし",
-    "module": "要 i2c-dev"
+    "module": "要 i2c-dev",
+    "saver": "スクリーンセーバー",
+    "delay": "待機時間（分）",
+    "scene": "表示内容",
+    "follow": "現在のタブ",
+    "all": "すべての画面",
+    "drift": "時計を少しずつ動かして焼き付きを軽減",
+    "dismiss": "マウスを動かすかキーを押すと終了します",
+    "preview": "プレビュー",
+    "noIdle": "待機時間を検出できません。プレビューのみ利用できます",
+    "done": "完了",
+    "automatic": "自動開始"
   },
   "ko": {
     "native": "한국어",
@@ -257,7 +301,18 @@
     "seconds": "초",
     "weekdays": "월요일 화요일 수요일 목요일 금요일 토요일 일요일",
     "denied": "I²C 권한 없음",
-    "module": "필요 i2c-dev"
+    "module": "필요 i2c-dev",
+    "saver": "화면 보호기",
+    "delay": "대기 시간(분)",
+    "scene": "화면 구성",
+    "follow": "현재 탭",
+    "all": "모든 화면",
+    "drift": "시계를 조금씩 이동하여 번인 방지",
+    "dismiss": "마우스를 움직이거나 키를 누르면 종료됩니다",
+    "preview": "미리 보기",
+    "noIdle": "유휴 시간 감지 불가. 미리 보기만 지원합니다",
+    "done": "완료",
+    "automatic": "자동 시작"
   },
   "es": {
     "native": "Español",
@@ -309,7 +364,18 @@
     "seconds": "s",
     "weekdays": "lunes martes miércoles jueves viernes sábado domingo",
     "denied": "Sin acceso I²C",
-    "module": "Cargar i2c-dev"
+    "module": "Cargar i2c-dev",
+    "saver": "Protector",
+    "delay": "Inactividad (minutos)",
+    "scene": "Contenido",
+    "follow": "Pestaña actual",
+    "all": "Todas",
+    "drift": "Desplazar el reloj para evitar marcas",
+    "dismiss": "Mueve el ratón o pulsa una tecla para salir",
+    "preview": "Vista previa",
+    "noIdle": "No se detecta la inactividad. Solo vista previa.",
+    "done": "Listo",
+    "automatic": "Automático"
   },
   "fr": {
     "native": "Français",
@@ -361,7 +427,18 @@
     "seconds": "s",
     "weekdays": "lundi mardi mercredi jeudi vendredi samedi dimanche",
     "denied": "Accès I²C refusé",
-    "module": "Charger i2c-dev"
+    "module": "Charger i2c-dev",
+    "saver": "Écran de veille",
+    "delay": "Inactivité (minutes)",
+    "scene": "Contenu",
+    "follow": "Onglet actif",
+    "all": "Tous les écrans",
+    "drift": "Déplacer doucement l’horloge pour limiter le marquage",
+    "dismiss": "Déplacez la souris ou appuyez sur une touche pour quitter",
+    "preview": "Aperçu",
+    "noIdle": "Détection de l’inactivité indisponible. Aperçu uniquement.",
+    "done": "Terminé",
+    "automatic": "Automatique"
   },
   "de": {
     "native": "Deutsch",
@@ -413,7 +490,18 @@
     "seconds": "s",
     "weekdays": "Montag Dienstag Mittwoch Donnerstag Freitag Samstag Sonntag",
     "denied": "I²C-Zugriff fehlt",
-    "module": "Laden i2c-dev"
+    "module": "Laden i2c-dev",
+    "saver": "Bildschirmschoner",
+    "delay": "Inaktivität (Minuten)",
+    "scene": "Inhalt",
+    "follow": "Aktueller Tab",
+    "all": "Alle",
+    "drift": "Uhr leicht verschieben, um Einbrennen zu verhindern",
+    "dismiss": "Zum Beenden Maus bewegen oder Taste drücken",
+    "preview": "Vorschau",
+    "noIdle": "Inaktivität nicht erkennbar. Nur Vorschau verfügbar.",
+    "done": "Fertig",
+    "automatic": "Automatisch"
   },
   "pt-BR": {
     "native": "Português (Brasil)",
@@ -465,7 +553,18 @@
     "seconds": "s",
     "weekdays": "segunda terça quarta quinta sexta sábado domingo",
     "denied": "Sem acesso I²C",
-    "module": "Carregar i2c-dev"
+    "module": "Carregar i2c-dev",
+    "saver": "Proteção de tela",
+    "delay": "Inatividade (minutos)",
+    "scene": "Conteúdo",
+    "follow": "Aba atual",
+    "all": "Todas as telas",
+    "drift": "Mover o relógio suavemente para evitar marcas",
+    "dismiss": "Mova o mouse ou pressione uma tecla para sair",
+    "preview": "Prévia",
+    "noIdle": "Detecção de inatividade indisponível. Apenas prévia.",
+    "done": "Concluir",
+    "automatic": "Automático"
   },
   "ru": {
     "native": "Русский",
@@ -517,6 +616,17 @@
     "seconds": "с",
     "weekdays": "пн вт ср чт пт сб вс",
     "denied": "Нет доступа I²C",
-    "module": "Загрузите i2c-dev"
+    "module": "Загрузите i2c-dev",
+    "saver": "Заставка",
+    "delay": "Время бездействия (минуты)",
+    "scene": "Содержание",
+    "follow": "Текущая вкладка",
+    "all": "Все экраны",
+    "drift": "Слегка смещать часы для защиты от выгорания",
+    "dismiss": "Для выхода переместите мышь или нажмите клавишу",
+    "preview": "Просмотр",
+    "noIdle": "Недоступно определение простоя. Только просмотр.",
+    "done": "Готово",
+    "automatic": "Автозапуск"
   }
 }

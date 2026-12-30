@@ -19,14 +19,18 @@ import (
 
 var codes = []string{"auto", "en", "zh-CN", "zh-TW", "ja", "ko", "es", "fr", "de", "pt-BR", "ru"}
 
-type prefs struct{ Page, City, Language string }
+type prefs struct {
+	Page, City, Language string
+	Saver                saverSettings
+}
 type result struct {
 	data  map[string]any
 	err   error
 	query string
 }
 type widget struct {
-	zone *time.Location
+	saver saverState
+	zone  *time.Location
 	prefs
 	path, locale, menu, drag                                 string
 	dict                                                     map[string]map[string]string
@@ -98,15 +102,20 @@ func (g *widget) save() {
 		}
 	}
 }
-func runWidget() error {
+func runWidget(view int) error {
 
-	g := &widget{prefs: prefs{"clock", "Shanghai", "auto"}, started: time.Now(), fish: school()}
+	g := &widget{prefs: prefs{Page: "clock", City: "Shanghai", Language: "auto", Saver: saverSettings{Drift: true}}, started: time.Now(), fish: school()}
 	g.hardware = make(chan result, 1)
 	g.network = make(chan result, 1)
 	if err := json.Unmarshal([]byte(translations), &g.dict); err != nil {
 		return err
 	}
-	if dir, err := os.UserConfigDir(); err == nil {
+	e.SetWindowDecorated(false)
+	if view >= 0 {
+		if err := g.setupView(view); err != nil {
+			return err
+		}
+	} else if dir, err := os.UserConfigDir(); err == nil {
 		g.path = filepath.Join(dir, "deskmate", "widget-v2.json")
 		data, err := os.ReadFile(g.path)
 		if os.IsNotExist(err) {
@@ -117,22 +126,40 @@ func runWidget() error {
 	if g.Page != "tank" && g.Page != "weather" {
 		g.Page = "clock"
 	}
+	g.Saver.normalize()
 	g.language(g.Language)
 	g.input.SetTextAndSelection(g.City, len(g.City), len(g.City))
 	if err := g.initGraphics(); err != nil {
 		return err
 	}
-	e.SetWindowSize(1110, 419)
-	e.SetWindowDecorated(false)
+	class := "local.DeskMate.Preview"
+	if g.saver.child {
+		class = "local.DeskMate.ScreenSaver"
+		title := fmt.Sprintf("DeskMate Saver %d", os.Getpid())
+		e.SetWindowTitle(title)
+		presentView(title)
+	} else {
+		e.SetWindowSize(1110, 419)
+	}
+	defer func() {
+		if g.saver.cancel != nil {
+			g.saver.cancel()
+		}
+	}()
 	e.SetRunnableOnUnfocused(true)
 	e.SetFPSMode(e.FPSModeVsyncOffMinimum)
 	g.wake = make(chan time.Duration, 1)
 	done := make(chan struct{})
 	defer close(done)
 	go schedule(g.wake, done)
-	return e.RunGameWithOptions(g, &e.RunGameOptions{ScreenTransparent: true, X11ClassName: "local.DeskMate.Preview", X11InstanceName: "deskmate-v2"})
+	return e.RunGameWithOptions(g, &e.RunGameOptions{ScreenTransparent: !g.saver.child, X11ClassName: class, X11InstanceName: "deskmate-v2"})
 }
-func (g *widget) Layout(w, h int) (int, int) { return 1110, 419 }
+func (g *widget) Layout(w, h int) (int, int) {
+	if g.saver.child {
+		return max(1, w), max(1, h)
+	}
+	return 1110, 419
+}
 func (g *widget) request(key, arg string) {
 	if g.busy {
 		return
@@ -176,6 +203,10 @@ func (g *widget) inside(x, y, w, h int) bool { return g.x >= x && g.y >= y && g.
 func (g *widget) choices() []display         { d, _ := g.devices["choices"].([]display); return d }
 func (g *widget) click() error {
 	hit := g.inside
+	if g.menu == "saver" {
+		g.saverClick()
+		return nil
+	}
 	if g.menu != "" {
 		if g.menu == "language" && hit(792, 106, 288, 286) {
 			code := codes[(g.y-106)/26]
@@ -203,8 +234,11 @@ func (g *widget) click() error {
 	case hit(21, 16, 672, 40):
 		g.Page = []string{"clock", "weather", "tank"}[(g.x-21)/224]
 		g.save()
-	case hit(710, 12, 215, 48):
-		if runtime.GOOS == "darwin" && hit(820, 16, 105, 40) {
+	case hit(852, 12, 76, 48):
+		g.menu = "saver"
+		g.saver.lastCheck = time.Time{}
+	case hit(710, 12, 142, 48):
+		if runtime.GOOS == "darwin" && hit(789, 16, 63, 40) {
 			go exec.Command("open", "x-apple.systempreferences:com.apple.Displays-Settings.extension").Run()
 			break
 		}
@@ -303,39 +337,45 @@ func (g *widget) Update() error {
 		}
 	default:
 	}
-	g.x, g.y = e.CursorPosition()
-	if inpututil.IsMouseButtonJustPressed(e.MouseButtonLeft) {
-		if err := g.click(); err != nil {
+	if g.saver.child {
+		if err := g.viewInput(now); err != nil {
 			return err
 		}
-	}
-	if g.drag != "" {
-		down := e.IsMouseButtonPressed(e.MouseButtonLeft)
-		if g.drag == "window" {
-			if down {
-				x, y := e.WindowPosition()
-				e.SetWindowPosition(x+g.x-g.dx, y+g.y-g.dy)
+	} else if !g.pollSaver(now) {
+		g.x, g.y = e.CursorPosition()
+		if inpututil.IsMouseButtonJustPressed(e.MouseButtonLeft) {
+			if err := g.click(); err != nil {
+				return err
 			}
-		} else {
-			g.value = max(1, min(100, 1+((g.x-774)*99+130)/260))
+		}
+		if g.drag != "" {
+			down := e.IsMouseButtonPressed(e.MouseButtonLeft)
+			if g.drag == "window" {
+				if down {
+					x, y := e.WindowPosition()
+					e.SetWindowPosition(x+g.x-g.dx, y+g.y-g.dy)
+				}
+			} else {
+				g.value = max(1, min(100, 1+((g.x-774)*99+130)/260))
+				if !down {
+					g.devices[g.drag] = g.value
+					g.request(g.drag, fmt.Sprint(g.value))
+				}
+			}
 			if !down {
-				g.devices[g.drag] = g.value
-				g.request(g.drag, fmt.Sprint(g.value))
+				g.drag = ""
 			}
 		}
-		if !down {
-			g.drag = ""
+		if g.input.IsFocused() {
+			g.edit()
+		} else if inpututil.IsKeyJustPressed(e.KeyEscape) {
+			g.menu = ""
 		}
+		if g.drag == "" && g.menu == "" && (now.Sub(g.lastPoll) > 20*time.Second || (!g.focused && e.IsFocused())) {
+			g.request("", "")
+		}
+		g.focused = e.IsFocused()
 	}
-	if g.input.IsFocused() {
-		g.edit()
-	} else if inpututil.IsKeyJustPressed(e.KeyEscape) {
-		g.menu = ""
-	}
-	if g.drag == "" && g.menu == "" && (now.Sub(g.lastPoll) > 20*time.Second || (!g.focused && e.IsFocused())) {
-		g.request("", "")
-	}
-	g.focused = e.IsFocused()
 	delay := time.Second
 	switch g.Page {
 	case "weather":
@@ -356,6 +396,11 @@ func (g *widget) Update() error {
 		}
 	}
 	g.lastTick = now
+	if g.saver.cancel != nil {
+		delay = 100 * time.Millisecond
+	} else if g.saver.child {
+		delay = min(delay, 200*time.Millisecond)
+	}
 	if g.interval != delay {
 		g.interval = delay
 		select {

@@ -343,10 +343,14 @@ func (g *widget) drawChrome(dst *e.Image) {
 	for i := range 6 {
 		dot(dst, 719+float64(i%2)*6, 30+float64(i/2)*6, 1.4, muted)
 	}
-	g.label(dst, g.t["app"], 777, 36, 16, 88, white)
 	if runtime.GOOS == "darwin" {
-		g.label(dst, g.t["displays"], 877, 36, 13, 90, purple)
+		g.label(dst, g.t["app"], 757, 36, 14, 55, white)
+		g.label(dst, g.t["displays"], 820, 36, 13, 59, purple)
+	} else {
+		g.label(dst, g.t["app"], 784, 36, 16, 103, white)
 	}
+	round(dst, 852, 19, 74, 34, 14, 0x423858)
+	g.label(dst, g.t["saver"], 889, 36, 14, 65, purple)
 	round(dst, 930, 19, 121, 34, 14, 0x333440)
 	g.label(dst, "v"+version, 990, 36, 14, 108, white)
 	dot(dst, 1076, 36, 16, 0x333440)
@@ -355,6 +359,10 @@ func (g *widget) drawChrome(dst *e.Image) {
 	g.controls(dst)
 }
 func (g *widget) Draw(dst *e.Image) {
+	if g.saver.child {
+		g.drawView(dst)
+		return
+	}
 	hover := -1
 	if g.inside(21, 16, 672, 40) {
 		hover = (g.x - 21) / 224
@@ -367,11 +375,14 @@ func (g *widget) Draw(dst *e.Image) {
 	}
 	dst.DrawImage(g.chrome, nil)
 	if g.Page == "clock" {
+		round(dst, 21, 68, 672, 331, 18, 0x000000)
 		g.clock(dst)
 	} else {
 		g.scene(dst)
 	}
-	if g.menu == "language" {
+	if g.menu == "saver" {
+		g.drawSaverSettings(dst)
+	} else if g.menu == "language" {
 		round(dst, 786, 54, 300, 345, 15, 0x373847)
 		g.label(dst, g.t["updated"]+"  "+strings.ReplaceAll(updated, "T", " "), 936, 69, 12, 285, muted)
 		g.label(dst, g.t["language"], 936, 93, 15, 276, white)

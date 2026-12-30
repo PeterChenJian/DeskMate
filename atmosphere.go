@@ -51,14 +51,28 @@ func (g *widget) scene(dst *e.Image) {
 	t := g.lastTick.Sub(g.started).Seconds()
 	opt := &e.DrawRectShaderOptions{}
 	opt.Images[0] = g.panel
-	opt.GeoM.Translate(21, 68)
+	if g.saver.child {
+		w, h := float64(dst.Bounds().Dx()), float64(dst.Bounds().Dy())
+		scale := max(w/672, h/331)
+		opt.GeoM.Scale(scale, scale)
+		opt.GeoM.Translate((w-672*scale)/2, (h-331*scale)/2)
+	} else {
+		opt.GeoM.Translate(21, 68)
+	}
 	u := map[string]any{"Time": float32(t)}
 	opt.Uniforms = u
+	if g.saver.child {
+		u["Fullscreen"] = float32(1)
+	}
 	g.panel.Clear()
 	if g.Page == "tank" {
+		aquariumLight(g.lastTick).apply(u)
 		g.aquarium(t)
 		u["Tank"] = float32(1)
 		dst.DrawRectShader(672, 331, g.shader, opt)
+		if g.saver.child {
+			return
+		}
 		round(dst, 32, 78, 115, 34, 14, 0x102e43)
 		g.label(dst, "+ "+g.t["feed"], 89, 95, 15, 104, white)
 		return
@@ -75,24 +89,37 @@ func (g *widget) scene(dst *e.Image) {
 	if ok {
 		kind = condition(*c.Code)
 	}
-	photo := kind
-	if kind == "clear" {
-		photo = "day"
+	light := weatherLight(local, rise, set, c.Day == 1)
+	if !ok {
+		light = cycle(minuteOfDay(local), 360, 1080, 60)
 	}
-	if phase == "night" {
-		if kind == "clear" || kind == "partly" {
-			photo = "night"
-		} else {
-			u["Night"] = float32(1)
-		}
-	} else if phase != "day" {
-		if kind == "clear" || kind == "partly" {
-			photo = "twilight"
-		} else {
-			u["Dusk"] = float32(1)
+	light.apply(u)
+	layer := func(photo string, alpha float64) {
+		if alpha > 0 {
+			blit(g.panel, g.pic(photo+".jpg"), -14+12*math.Sin(t*.1), -6, 702, 343, alpha)
 		}
 	}
-	blit(g.panel, g.pic(photo+".jpg"), -14+12*math.Sin(t*.1), -6, 702, 343, 1)
+	if kind == "clear" || kind == "partly" {
+		photo := kind
+		if kind == "clear" {
+			photo = "day"
+		}
+		// Only two of the three photographs overlap during a transition.
+		if light.day > 0 {
+			layer(photo, 1)
+		}
+		if light.night == 0 {
+			layer("twilight", light.dawn+light.dusk)
+		} else {
+			if light.night < 1 {
+				layer("twilight", 1)
+			}
+			layer("night", light.night)
+		}
+		u["Night"] = float32(light.night * .13)
+	} else {
+		layer(kind, 1)
+	}
 	wind := min(45, c.Wind)
 	x := math.Mod(t*(7+wind*.5), 672)
 	opacity := .35
@@ -115,6 +142,10 @@ func (g *widget) scene(dst *e.Image) {
 		u["Flash"] = float32(.48 * math.Sin(math.Mod(t, 10)*3.926))
 	}
 	dst.DrawRectShader(672, 331, g.shader, opt)
+	if g.saver.child {
+		g.weatherCaption(dst, c, ok, kind, phase, local)
+		return
+	}
 	round(dst, 44, 88, 215, 38, 12, 0x23304b)
 	round(dst, 264, 88, 145, 38, 12, 0x23304b)
 	city := g.input.TextForRendering()

@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Download preview](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.0.0-beta.1) · [Install](#install) · [Release notes](docs/v2.0.0-beta.1.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.0-beta.2.md)
 
-**v2.0.0-beta.1** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
+**v2.0.0-beta.2** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -10,13 +10,25 @@ DeskMate puts a flip clock, local weather and a small aquarium beside your displ
 
 The **Aquarium** tab opens the aquarium. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. A golden arowana cruises above the smaller fish and turns toward the food.
 
+## Screen saver
+
+Open **Saver** in the top bar. Enable **Auto start**, choose a delay and select a screen. Choose **Current tab** or a specific scene. **Preview** works even with automatic activation off. To return to the widget, move your mouse or press any key.
+
+![Screen saver preferences](docs/screenshots/en/saver.png)
+
+Keep DeskMate running. The system’s lock and sleep timers still apply. Automatic activation depends on desktop idle detection, including GNOME Mutter, X11 or macOS. A centered clock on black can shift slightly to reduce burn-in. Weather and the aquarium fill the screen.
+
+The aquarium follows your computer's clock. Weather follows the selected city. The same lighting applies to the widget and the screen saver. These simulated scenes show sunrise, noon, sunset and night from left to right.
+
+![Four times of day in the aquarium and weather scenes](docs/screenshots/lighting.jpg)
+
 ## Weather and clock
 
 ### Weather
 
 Search by city name or pinyin. The backdrop follows local sunrise, sunset, cloud cover and precipitation. DeskMate refreshes conditions every 15 minutes while the tab is open. The photographs illustrate conditions and may show another location.
 
-![A partly cloudy evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/en/weather.png)
+![An evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/en/weather.png)
 
 ### Flip clock
 
@@ -34,15 +46,15 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Linux x86-64, X11 or XWayland | `deskmate-preview_2.0.0.beta.1_amd64.deb` | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-beta.1-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
+| Linux x86-64, X11 or XWayland | `deskmate-preview_2.0.0.beta.2_amd64.deb` | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-beta.2-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
 
 Build the preview with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/preview/`. The [stable release](https://github.com/PeterChenJian/DeskMate/releases/latest) is packaged separately.
 
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate Preview** in Applications.
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0.beta.1_amd64.deb
+sudo apt install ./deskmate-preview_2.0.0.beta.2_amd64.deb
 ```
 
 **macOS** — Open the disk image and drag DeskMate Preview into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.

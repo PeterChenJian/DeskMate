@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -48,7 +49,14 @@ func main() {
 		json.NewEncoder(os.Stdout).Encode(data)
 		return
 	}
-	if len(os.Args) > 1 {
+	view := -1
+	if len(os.Args) == 3 && os.Args[1] == "--saver-view" {
+		index, err := strconv.Atoi(os.Args[2])
+		if err != nil || index < 0 {
+			os.Exit(2)
+		}
+		view = index
+	} else if len(os.Args) > 1 {
 		var err error
 		selected := os.Getenv("DESKMATE_PAD")
 		screens := monitors(selected)
@@ -80,7 +88,7 @@ func main() {
 		}
 		return
 	}
-	if err := runWidget(); err != nil {
+	if err := runWidget(view); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
