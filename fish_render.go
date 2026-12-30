@@ -45,9 +45,9 @@ func outline(img image.Image) contour {
 func (g *tankView) drawFish(f fish, t float64) {
 	a := anatomyBySpecies[f.species]
 	jaw, gill := f.respiration()
-	profile := g.outlines[f.species]
 	const stride = rows + 1
 	img := g.sprite(f.species)
+	profile := g.outlines[f.species]
 	w, h := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
 	length := g.scale * f.width * (.72 + .35*f.z)
 	side, front := math.Sincos(f.yaw)
@@ -77,12 +77,22 @@ func (g *tankView) drawFish(f fish, t float64) {
 				curve := math.Sqrt(max(0, 4*v*(1-v)))
 				edge := profile[i]
 				skin := normal * radius * curve
+				if f.species == "arowana" && i == sections {
+					edge.top, edge.bottom = .17, .23
+				}
 				if u > .22 && edge.bottom > edge.top {
 					v = edge.top + v*(edge.bottom-edge.top)
 				}
 				// Flex the lower jaw and flare the gill cover behind the eye.
 				jawWeight := smooth(a.lip-.105, a.lip, u) * smooth(a.height-.012, a.height+.055, v)
 				lipY := (v-.5)*h/w + .034*jaw*jawWeight
+				if f.species == "arowana" {
+					// Keep the eye on the skull. Open the lip seam in texture space
+					// so both flanks, the barbel and the jaw share the head projection.
+					seam := a.height + .28*(a.lip-u)
+					weight := smooth(.91, .945, u) * smooth(seam-.006, seam+.008, v) * (1 - smooth(.234, .266, v))
+					lipY = (v-.5)*h/w + .009*jaw*weight
+				}
 				seam := u - a.gill + .038*math.Sin(v*math.Pi)
 				flap := math.Exp(-seam*seam*470) * (1 - smooth(.09, .29, math.Abs(v-.5)))
 				skin += normal * .033 * gill * flap
@@ -123,7 +133,9 @@ func (g *tankView) drawFish(f fish, t float64) {
 		}
 	}
 	g.dst.DrawTriangles32(vs[:], ix[:n], img, &e.DrawTrianglesOptions{Filter: e.FilterLinear})
-	g.lips(f, jaw)
+	if f.species != "arowana" {
+		g.lips(f, jaw)
+	}
 }
 
 func (g *tankView) shadowMask() *e.Image {

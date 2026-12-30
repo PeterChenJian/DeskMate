@@ -6,7 +6,7 @@ import "math"
 type anatomy struct{ lip, height, aspect, gill float64 }
 
 var anatomyBySpecies = map[string]anatomy{
-	"arowana":   {.945, .233, .41, .78},
+	"arowana":   {.95, .209, .41, .78},
 	"yellow":    {.985, .70, .629, .76},
 	"tang":      {.985, .61, .385, .74},
 	"gramma":    {.98, .54, .414, .71},
