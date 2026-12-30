@@ -1,14 +1,14 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.0-beta.4.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.0.md)
 
-**v2.0.0-beta.4** runs on Go and Ebitengine. The preview has its own launcher and settings and can coexist with v1.
+**v2.0.0** runs on Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
 ![DeskMate on Linux showing a golden arowana and six smaller tropical fish species and two display controls](docs/screenshots/en/tank.png)
 
-The **Aquarium** tab opens the aquarium. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. A golden arowana cruises above the smaller fish and turns toward the food.
+Fish keep their distance and eat only when a pellet meets their mouth. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. A golden arowana cruises above the smaller fish and turns toward the food.
 
 ## Screen saver
 
@@ -26,13 +26,13 @@ The aquarium follows your computer's clock. Weather follows the selected city. T
 
 ### Weather
 
-Search by city name or pinyin. The backdrop follows local sunrise, sunset, cloud cover and precipitation. DeskMate refreshes conditions every 15 minutes while the tab is open. The photographs illustrate conditions and may show another location.
+Search by city name or pinyin. Scenes change every 36 seconds with a six-second fade. Light follows the selected city’s sunrise and sunset, with darker skies and dimmer moving clouds and precipitation around midnight. DeskMate refreshes conditions every 15 minutes while the tab is open. The photographs illustrate conditions and may show another location.
 
 ![An evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/en/weather.png)
 
 ### Flip clock
 
-Only the hour and minute cards flip. Seconds update quietly beside the date. Click the version number in the top bar to see the build time.
+Cyan and magenta accents frame the clock on black. Only the hour and minute cards flip. Seconds update quietly beside the date. Click the version number in the top bar to see the build time.
 
 ![A 24-hour flip clock with seconds below the cards](docs/screenshots/en/clock.png)
 
@@ -42,22 +42,24 @@ DeskMate follows your system language and falls back to English. Click the **ver
 
 ## Install
 
+Upgrading from beta? The DEB replaces the preview package. For a user install, run `./install.sh` to replace the preview launcher. The app reuses your v2 settings. On macOS, move the older DeskMate Preview app out of Applications after installing DeskMate.
+
 The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Linux x86-64, X11 or XWayland | `deskmate-preview_2.0.0.beta.4_amd64.deb` | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-beta.4-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
+| Linux x86-64, X11 or XWayland | `deskmate_2.0.0_amd64.deb` | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.0-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
 
-Build the preview with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/preview/`. The [stable release](https://github.com/PeterChenJian/DeskMate/releases/latest) is packaged separately.
+Build the packages with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/stable/`. See [GitHub Releases](https://github.com/PeterChenJian/DeskMate/releases/latest) for downloads.
 
-**Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate Preview** in Applications.
+**Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** in Applications.
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0.beta.4_amd64.deb
+sudo apt install ./deskmate_2.0.0_amd64.deb
 ```
 
-**macOS** — Open the disk image and drag DeskMate Preview into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.
+**macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac. Independent secondary display power is currently Linux-only.
 
 ## Set up a second display on Linux
 
@@ -67,7 +69,7 @@ sudo apt install ./deskmate-preview_2.0.0.beta.4_amd64.deb
 
 ## Build from source on Ubuntu
 
-Run these commands from the repository root with Go 1.25 or newer. The user install copies the app to `~/.local/bin/deskmate-preview` and registers a desktop launcher. Moving the source directory afterward is safe.
+Run these commands from the repository root with Go 1.25 or newer. The user install copies the app to `~/.local/bin/deskmate` and registers a desktop launcher. Moving the source directory afterward is safe.
 
 ```sh
 sudo apt install fonts-dejavu-core fonts-noto-cjk pkexec systemd ddcutil
@@ -75,7 +77,7 @@ go test ./...
 ./install.sh
 ```
 
-Use `~/.local/bin/deskmate-preview status` to inspect detected displays and `~/.local/bin/deskmate-preview --version` to check the build. See the [packaging guide](packaging/README.md) for DEB and DMG builds.
+Use `~/.local/bin/deskmate status` to inspect detected displays and `~/.local/bin/deskmate --version` to check the build. See the [packaging guide](packaging/README.md) for DEB and DMG builds.
 
 ## Data and credits
 

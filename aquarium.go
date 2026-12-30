@@ -9,6 +9,10 @@ import (
 )
 
 type fish struct {
+	priority                                 int
+	course, turnAt                           float64
+	breath, chew, gape                       float64
+	hunting                                  bool
 	species                                  string
 	x, y, width, speed, depth, vx, vy, phase float64
 	yaw, z, pitch, beat                      float64
@@ -26,13 +30,19 @@ func school() []fish {
 }
 func (g *widget) feed(x, y float64) {
 	for range 5 {
-		g.food = append(g.food, pellet{max(34, min(638, x+rand.Float64()*52-26)), max(18, min(252, y+rand.Float64()*26-20)), 12 + rand.Float64()*12})
+		g.food = append(g.food, pellet{max(34, min(638, x+rand.Float64()*40-20)), max(18, min(252, y+rand.Float64()*18-14)), 11 + rand.Float64()*7})
 	}
 	if len(g.food) > 35 {
 		g.food = g.food[len(g.food)-35:]
 	}
 }
 func (g *widget) swim(t, dt float64) {
+	steps := max(1, int(math.Ceil(dt*60)))
+	for i := range steps {
+		g.advance(t-dt+dt*float64(i+1)/float64(steps), dt/float64(steps))
+	}
+}
+func (g *widget) advance(t, dt float64) {
 	remaining := g.food[:0]
 	for _, p := range g.food {
 		p.y += p.speed * dt
@@ -41,46 +51,84 @@ func (g *widget) swim(t, dt float64) {
 		}
 	}
 	g.food = remaining
+	// Give the closest mouths room to compete. Other fish follow the shoal.
+	first, second := -1, -1
+	best, next := math.Inf(1), math.Inf(1)
+	for i, f := range g.fish {
+		if f.chew > 0 {
+			continue
+		}
+		_, d := f.target(g.food)
+		if f.hunting {
+			d -= 9 * float64(f.priority)
+		}
+		if d < best {
+			second, next = first, best
+			first, best = i, d
+		} else if d < next {
+			second, next = i, d
+		}
+	}
 	for i := range g.fish {
 		f := &g.fish[i]
 		// Alternate short strokes and long glides. Depth changes independently
 		// of vertical position so two fish may pass at different distances.
 		seed := float64(i) * 2.399
 		cruise := .83 + .24*math.Sin(t*.84+seed) + .18*math.Sin(t*1.86+seed*3)
-		vx := math.Copysign(f.speed*cruise, f.yaw)
-		vy := .73 * (f.depth + 19*math.Sin(t*.52+seed) + 10*math.Sin(.23*t+3*seed) - f.y)
-		margin := max(36., f.width*.54)
-		if f.x < margin+28 {
-			vx = f.speed
-		} else if f.x > 672-margin-28 {
-			vx = -f.speed
+		if f.course == 0 {
+			f.course = math.Copysign(1, f.yaw)
+			f.turnAt = t + 6 + float64(i)
 		}
-		if len(g.food) > 0 {
-			best, distance := 0, math.Inf(1)
-			for j, p := range g.food {
-				if d := math.Hypot(p.x-f.x, p.y-f.y); d < distance {
-					distance = d
-					best = j
-				}
+		if t >= f.turnAt || (f.x < max(36., f.width*.54)+28 && f.course < 0) || (f.x > 672-max(36., f.width*.54)-28 && f.course > 0) {
+			f.course = -f.course
+			f.turnAt = t + 10 + float64(i%7)
+		}
+		vx := f.course * f.speed * cruise
+		vy := .73 * (f.depth + 19*math.Sin(t*.52+seed) + 10*math.Sin(.23*t+3*seed) - f.y)
+		f.chew = max(0, f.chew-dt)
+		f.breath += dt * (4.4 + .22*float64(i) + .016*math.Hypot(f.vx, f.vy))
+		p, distance := f.target(g.food)
+		f.hunting = i == first || i == second
+		f.priority = 0
+		if i == first {
+			f.priority = 2
+		} else if i == second {
+			f.priority = 1
+		}
+		f.gape += ((1 - smooth(5, 27, distance)) - f.gape) * (1 - math.Exp(-16*dt))
+		if f.hunting {
+			f.course = math.Copysign(1, p.x-f.x)
+			mx, my := f.mouth()
+			sign := math.Copysign(1, p.x-f.x)
+			if sign*f.yaw < 0 {
+				vx = sign * 38
+			} else {
+				vx = sign * min(110, math.Abs(p.x-mx)*4.5)
 			}
-			dx, dy := g.food[best].x-f.x, g.food[best].y-f.y
-			vx, vy = dx*122/max(1, distance), dy*122/max(1, distance)
-			if distance < f.width*.42+4 && dx*f.vx >= 0 {
-				g.food = append(g.food[:best], g.food[best+1:]...)
-			}
+			vy = max(-95, min(95, (p.y-my)*5+p.speed))
 		}
 		for j, o := range g.fish {
-			if i == j {
+			if i == j || f.hunting {
 				continue
 			}
-			gap := .5 * (f.width + o.width) * (1 - .67*math.Abs(f.z-o.z))
-			if d := math.Hypot(f.x-o.x, 1.65*(f.y-o.y)); d < gap {
-				vy += math.Copysign((1-d/gap)*47, f.y-o.y)
+			gap := .82 * (f.width + o.width)
+			if d := math.Hypot(f.x-o.x, 1.38*(f.y-o.y)); d < gap {
+				vy += math.Copysign((1-d/gap)*79, f.y-o.y)
 			}
 		}
 		// The heading rotates through the viewing axis before horizontal
 		// velocity reverses. Larger fish take longer to complete a turn.
 		yaw := math.Copysign(math.Pi/2, vx) + .18*math.Sin(.69*t+seed)
+		heading := 0.
+		if f.hunting {
+			yaw = math.Copysign(math.Pi/2, p.x-f.x)
+			a := anatomyBySpecies[f.species]
+			heading = max(-.58, min(.58, math.Atan2(p.y-f.y, math.Abs(p.x-f.x))-math.Atan2((a.height-.5)*a.aspect, a.lip-.5)))
+			mx, _ := f.mouth()
+			if math.Abs(yaw-f.yaw) < .4 {
+				vx = max(-110, min(110, (p.x-mx)*5))
+			}
+		}
 		turnRate := 3.4
 		if f.species == "arowana" {
 			turnRate = 2.12
@@ -91,18 +139,27 @@ func (g *widget) swim(t, dt float64) {
 		turn := math.Cos(f.yaw)
 		f.z = max(.04, min(.98, f.z+dt*(.17*turn+.068*math.Sin(t*.65+seed)-.19*(f.z-.4))))
 		blend := 1 - math.Exp(-3.4*dt)
-		f.vx += (math.Sin(f.yaw)*math.Abs(vx) - f.vx) * blend
-		f.vy += (max(-55, min(55, vy)) - f.vy) * blend
-		f.pitch += (.54*math.Atan2(f.vy, max(32, math.Abs(f.vx))) - f.pitch) * blend
-		f.x = max(margin, min(672-margin, f.x+f.vx*dt))
-		f.y = max(39, min(250, f.y+f.vy*dt))
-		if f.species == "arowana" {
-			f.y = max(51, min(228, f.y))
+		speed := math.Sin(f.yaw) * math.Abs(vx)
+		if f.hunting {
+			blend = 1 - math.Exp(-9*dt)
+			if math.Abs(yaw-f.yaw) < .4 {
+				speed = vx
+			}
+		} else {
+			heading = max(-.29, min(.29, .44*math.Atan2(f.vy, max(32, math.Abs(f.vx)))))
 		}
+		f.vx += (speed - f.vx) * blend
+		f.vy += (vy - f.vy) * blend
+		f.pitch += (heading - f.pitch) * blend
+		f.x += f.vx * dt
+		f.y += f.vy * dt
 		effort := math.Hypot(f.vx, f.vy) / f.speed
 		f.beat += (min(1.35, .24+.63*effort+.55*math.Abs(turn)) - f.beat) * blend
 		f.phase += dt * (3.3 + 260/f.width) * (.5 + .55*f.beat)
 	}
+	g.separate()
+	g.intake(dt)
+	g.bite()
 }
 
 // Keep simulation coordinates independent of display density and aspect ratio.
@@ -186,8 +243,7 @@ func (widget *widget) aquarium(p *e.Image, t float64) {
 		g.plant(name, []float64{18, 71, 108, 221, 259, 382, 479, 532}[i], []float64{310, 292, 299, 289, 302, 306, 295, 288}[i], []float64{82, 71, 66, 49, 85, 39, 72, 61}[i], t)
 	}
 	for _, f := range g.food {
-		dot(p, f.x*a, f.y*b, k*3.1, 0x914521)
-		dot(p, (f.x-.5)*a, (f.y-.6)*b, k*2, 0xffc36f)
+		g.grain(f)
 	}
 }
 

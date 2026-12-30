@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-const id = "local.DeskMate.Preview"
-const output = "dist/preview/"
+const id = "local.DeskMate"
+const output = "dist/stable/"
 
 var stamp, version string
 var artifacts []string
@@ -66,26 +66,28 @@ func licenses(dir string) {
 }
 func deb(tmp string) {
 	dir := tmp + "/deb"
-	build("linux", "amd64", dir+"/usr/bin/deskmate-preview")
-	desktop := strings.Replace(string(read(id+".desktop")), "Exec=deskmate-preview", "Exec=/usr/bin/deskmate-preview", 1)
+	build("linux", "amd64", dir+"/usr/bin/deskmate")
+	desktop := strings.Replace(string(read(id+".desktop")), "Exec=deskmate", "Exec=/usr/bin/deskmate", 1)
 	write(dir+"/usr/share/applications/"+id+".desktop", []byte(desktop), 0644)
 	write(dir+"/usr/share/icons/hicolor/scalable/apps/"+id+".svg", read("deskmate.svg"), 0644)
-	licenses(dir + "/usr/share/doc/deskmate-preview")
+	licenses(dir + "/usr/share/doc/deskmate")
 	v := strings.Replace(version, "-", "~", 1)
-	control := fmt.Sprintf(`Package: deskmate-preview
+	control := fmt.Sprintf(`Package: deskmate
 Version: %s
 Architecture: amd64
+Conflicts: deskmate-preview
+Replaces: deskmate-preview
 Section: utils
 Priority: optional
 Maintainer: DeskMate <deskmate@localhost>
 Depends: libx11-6, libxcursor1, libxi6, libxrandr2, libxinerama1, libxxf86vm1, libgl1, libegl1, ca-certificates, fonts-dejavu-core
 Recommends: systemd, pkexec, ddcutil, fonts-noto-cjk, xwayland
-Description: DeskMate desktop companion (Go preview)
+Description: DeskMate desktop companion
  Flip clock, live weather, interactive aquarium and dual-display controls.
 `, v)
 	write(dir+"/DEBIAN/control", []byte(control), 0644)
 	// GitHub normalizes the Debian version separator (~) to a dot in asset names.
-	name := "deskmate-preview_" + strings.ReplaceAll(v, "~", ".") + "_amd64.deb"
+	name := "deskmate_" + strings.ReplaceAll(v, "~", ".") + "_amd64.deb"
 	run("dpkg-deb", "--root-owner-group", "-Zxz", "--build", dir, output+name)
 	artifacts = append(artifacts, name)
 }
@@ -114,7 +116,7 @@ func universal(tmp string) []byte {
 }
 func dmg(tmp string) {
 	folder := tmp + "/image"
-	app := folder + "/DeskMate Preview.app"
+	app := folder + "/DeskMate.app"
 	contents := app + "/Contents"
 	res := contents + "/Resources"
 	write(contents+"/MacOS/DeskMate", universal(tmp), 0755)
@@ -128,7 +130,7 @@ func dmg(tmp string) {
 	write(res+"/DeskMate.icns", append(icon, data...), 0644)
 	plist := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>DeskMate Preview</string>
+<key>CFBundleName</key><string>DeskMate</string>
 <key>CFBundleIdentifier</key><string>%s</string>
 <key>CFBundleExecutable</key><string>DeskMate</string>
 <key>CFBundleIconFile</key><string>DeskMate.icns</string>
@@ -143,14 +145,14 @@ func dmg(tmp string) {
 	if runtime.GOOS == "darwin" {
 		run("codesign", "--force", "--sign", "-", app)
 		check(os.Symlink("/Applications", folder+"/Applications"))
-		run("hdiutil", "create", "-ov", "-format", "UDZO", "-volname", "DeskMate Preview", "-srcfolder", folder, output+name)
+		run("hdiutil", "create", "-ov", "-format", "UDZO", "-volname", "DeskMate", "-srcfolder", folder, output+name)
 	} else {
 		disk := tmp + "/desk.hfs"
 		write(disk, nil, 0644)
 		check(os.Truncate(disk, 160<<20))
-		run("mkfs.hfsplus", "-v", "DeskMate Preview", disk)
+		run("mkfs.hfsplus", "-v", "DeskMate", disk)
 		run("hfsplus", disk, "addall", folder)
-		run("hfsplus", disk, "chmod", "755", "/DeskMate Preview.app/Contents/MacOS/DeskMate")
+		run("hfsplus", disk, "chmod", "755", "/DeskMate.app/Contents/MacOS/DeskMate")
 		run("hfsplus", disk, "symlink", "/Applications", "/Applications")
 		run("fsck.hfsplus", "-fn", disk)
 		run("dmg", "build", disk, output+name)

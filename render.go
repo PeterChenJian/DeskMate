@@ -28,6 +28,7 @@ var icon []byte
 var shaderCode []byte
 
 type renderer struct {
+	grainMask               *e.Image
 	outlines                map[string]contour
 	fonts                   []*txt.GoTextFaceSource
 	cjkLoaded               bool
@@ -226,18 +227,36 @@ func (g *widget) clock() {
 				return
 			}
 			y := 0
-			bg, fg, rim := 0x28292e, 0xf6f5f2, 0x44454a
+			bg, fg, rim := 0x151625, 0xedfdff, 0x486878
 			if !top {
 				y = 180
-				bg, fg, rim = 0x202126, 0xe5e4e3, 0x303136
+				bg, fg, rim = 0x10111b, 0xc3ebee, 0x4c335d
 			}
 			g.card.Clear()
 			round(g.card, 0, 0, 480, 360, 34, rim)
 			round(g.card, 2, 2, 476, 356, 32, bg)
+			accent := 0x53f7eb
+			if i == 1 {
+				accent = 0xff4c98
+				if !top {
+					fg = 0xffcedf
+				}
+			}
+			for j := range 6 {
+				left := float64(32 + 12*j)
+				line(g.card, left, 20, left+6, 12, 4, accent)
+				line(g.card, 480-left, 340, 474-left, 348, 4, accent)
+			}
+			line(g.card, 120, 16, 443, 16, 2, 0x313446)
+			line(g.card, 37, 344, 360, 344, 2, 0x313446)
+			g.label(g.card, n, 244, 178, 308, 432, 0x922357)
+			g.label(g.card, n, 236, 174, 308, 432, 0x067586)
 			g.label(g.card, n, 240, 175, 308, 432, fg)
 			img := g.card.SubImage(image.Rect(0, y, 480, y+180)).(*e.Image)
 			var op e.DrawImageOptions
-			op.GeoM.Scale(1, scale)
+			flare := .048 * math.Sin(scale*math.Pi)
+			op.GeoM.Scale(1+flare, scale)
+			op.GeoM.Translate(-240*flare, 0)
 			op.GeoM.Translate(x, 304+float64(y-180)*scale)
 			b := float32(.38 + .62*scale)
 			op.ColorScale.Scale(b, b, b, 1)
@@ -264,12 +283,12 @@ func (g *widget) clock() {
 		}
 	}
 	for _, y := range []float64{266, 342} {
-		dot(dst, 672, y, 9, 0xc0c1c6)
+		dot(dst, 672, y, 9, 0x66ecf9)
 	}
 	now := g.lastTick
 	days := strings.Fields(g.t["weekdays"])
 	g.label(dst, now.Format("2006-01-02")+"    "+days[(now.Weekday()+6)%7], 368, 549, 33, 440, 0xbcbcc3)
-	g.label(dst, now.Format("05")+" "+g.t["seconds"], 1116, 549, 33, 160, 0xbcbcc3)
+	g.label(dst, now.Format("05")+" "+g.t["seconds"], 1116, 549, 33, 160, 0xff70ac)
 }
 
 func (g *widget) DrawFinalScreen(screen e.FinalScreen, offscreen *e.Image, geo e.GeoM) {

@@ -132,7 +132,7 @@ func runWidget(view int) error {
 	if err := g.initGraphics(); err != nil {
 		return err
 	}
-	class := "local.DeskMate.Preview"
+	class := "local.DeskMate"
 	if g.saver.child {
 		class = "local.DeskMate.ScreenSaver"
 		title := fmt.Sprintf("DeskMate Saver %d", os.Getpid())

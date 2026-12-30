@@ -43,3 +43,18 @@ The widget and HD textures below are cropped, masked, rotated, color adjusted an
 | chromis.png | [© Debra Baker, Kiribati](https://commons.wikimedia.org/wiki/File:Blue-green_Chromis,_Kiribati_imported_from_iNaturalist_photo_345755248.jpg) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | yellow.png | [Adrian Pingstone](https://commons.wikimedia.org/wiki/File:Yellow.tang.arp.jpg) | Public domain |
 | gramma.png | [Smithsonian Institution](https://commons.wikimedia.org/wiki/File:Gramma_loreto,_Adult_%28Royal_Gramma%29.jpg) | No known copyright restrictions |
+
+## Additional weather scenes · 天气轮换照片
+
+Cropped and resized for both display sizes under the [Unsplash License](https://unsplash.com/license).
+
+- [lake.jpg](https://images.unsplash.com/photo-1475274047050-1d0c0975c63e)
+- [galaxy.jpg](https://images.unsplash.com/photo-1419242902214-272b3f66ee7a)
+- [misty.jpg](https://images.unsplash.com/photo-1473448912268-2022ce9509d8)
+- [valley.jpg](https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05)
+- [rainy.jpg](https://images.unsplash.com/photo-1519608487953-e999c86e7455)
+- [rainfall.jpg](https://images.unsplash.com/photo-1428592953211-077101b2021b)
+- [ice.jpg](https://images.unsplash.com/photo-1477601263568-180e2c6d046e)
+- [lightning.jpg](https://images.unsplash.com/photo-1429552077091-836152271555)
+- [sunset.jpg](https://images.unsplash.com/photo-1472120435266-53107fd0c44a)
+- [ridge.jpg](https://images.unsplash.com/photo-1464822759023-fed622ff2c3b)

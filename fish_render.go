@@ -43,6 +43,8 @@ func outline(img image.Image) contour {
 // Each longitudinal section has two rounded flanks. Bending the spine in
 // depth changes the silhouette as well as the foreshortening of the tail.
 func (g *tankView) drawFish(f fish, t float64) {
+	a := anatomyBySpecies[f.species]
+	jaw, gill := f.respiration()
 	profile := g.outlines[f.species]
 	const stride = rows + 1
 	img := g.sprite(f.species)
@@ -78,15 +80,22 @@ func (g *tankView) drawFish(f fish, t float64) {
 				if u > .22 && edge.bottom > edge.top {
 					v = edge.top + v*(edge.bottom-edge.top)
 				}
-				x := axial*level - (v-.5)*h/w*pitch
+				// Flex the lower jaw and flare the gill cover behind the eye.
+				jawWeight := smooth(a.lip-.105, a.lip, u) * smooth(a.height-.012, a.height+.055, v)
+				lipY := (v-.5)*h/w + .034*jaw*jawWeight
+				seam := u - a.gill + .038*math.Sin(v*math.Pi)
+				flap := math.Exp(-seam*seam*470) * (1 - smooth(.09, .29, math.Abs(v-.5)))
+				skin += normal * .033 * gill * flap
+				x := (axial-.023*flap*gill)*level - lipY*pitch
 				z := x*front + (bend+skin)*side
 				scale := length * (1 + .11*z)
 				dx := (x*side - (bend+skin)*front) * scale
-				dy := ((v-.5)*h/w*level + axial*pitch + .036*sweep + .018*skin*math.Sin(t+u)) * scale
+				dy := (lipY*level + axial*pitch + .036*sweep + .018*skin*math.Sin(t+u)) * scale
 				// Moving highlights follow the upper flank. Distant fish lose warm
 				// colors first as more water separates them from the front glass.
 				shine := math.Exp(-math.Pow((v-.32+.075*math.Sin(7*u+t*2))*7, 2))
 				l := .65 + .32*curve + .28*shine - .18*v + .09*math.Sin(13*u+f.x*.045-t*1.72)
+				l *= 1 - .56*gill*flap*math.Exp(-seam*seam*2200)
 				if flank == 0 {
 					l *= .83
 				}
@@ -114,6 +123,7 @@ func (g *tankView) drawFish(f fish, t float64) {
 		}
 	}
 	g.dst.DrawTriangles32(vs[:], ix[:n], img, &e.DrawTrianglesOptions{Filter: e.FilterLinear})
+	g.lips(f, jaw)
 }
 
 func (g *tankView) shadowMask() *e.Image {
@@ -151,4 +161,53 @@ func (g *tankView) aerate(t float64) {
 		r := (.47 + size*1.72) * (1 + .25*height/251) * g.scale
 		blit(g.dst, bubble, x*g.sx-r, (252-height)*g.sy-r, 2*r, 1.83*r, .92*(1-smooth(228, 251, height)))
 	}
+}
+
+// Buccal intake precedes the outward motion of the operculum.
+func (f fish) respiration() (jaw, gill float64) {
+	intake := .5 + .5*math.Sin(f.breath)
+	pump := .5 + .5*math.Sin(f.breath-1.6)
+	jaw = .12 + .42*intake + .52*f.gape
+	if f.chew > 0 {
+		jaw = .12 + .88*smooth(.06, .28, f.chew)
+	}
+	return min(1, jaw), .1 + .9*pump
+}
+
+func (g *tankView) lips(f fish, jaw float64) {
+	mx, my := f.mouth()
+	x, y := mx*g.sx, my*g.sy
+	size := g.scale * f.length()
+	direction := math.Sin(f.yaw)
+	dx := direction * size * .056
+	gap := jaw * size * .032
+	dy := size * .056 * math.Sin(f.pitch)
+	// A dark cavity opens between the upper and lower lip.
+	line(g.dst, x-dx, y-dy, x, y, gap+.35*g.scale, 0x231317)
+	line(g.dst, x-dx, y-dy, x, y+gap*.56, max(.55*g.scale, size*.009), 0x93563f)
+	line(g.dst, x-dx*.76, y-dy*.76-gap*.32, x, y-gap*.48, max(.35*g.scale, size*.006), 0xd3aa7a)
+}
+
+func (g *tankView) grain(p pellet) {
+	if g.grainMask == nil {
+		m := image.NewRGBA(image.Rect(0, 0, 64, 64))
+		for y := range 64 {
+			for x := range 64 {
+				u, v := (float64(x)-31.5)/32, (float64(y)-31.5)/32
+				if u*u+v*v >= 1 {
+					continue
+				}
+				z := math.Sqrt(1 - u*u - v*v)
+				diffuse := max(0., -.43*u-.68*v+.59*z)
+				spec := math.Pow(max(0., -.3*u-.39*v+.87*z), 24)
+				noise := .92 + .08*math.Sin(float64(37*x+19*y+x*y))
+				m.SetRGBA(x, y, color.RGBA{R: uint8(min(255., (88+161*diffuse+60*spec)*noise)), G: uint8((37 + 105*diffuse + 99*spec) * noise), B: uint8((11 + 34*diffuse + 80*spec) * noise), A: 255})
+			}
+		}
+		g.grainMask = e.NewImageFromImage(m)
+	}
+	r := foodRadius * g.scale
+	x, y := p.x*g.sx, p.y*g.sy
+	blit(g.dst, g.shadowMask(), x-3*r, 279*g.sy, 6*r, 2*r, .16+.52*smooth(180, 265, p.y))
+	blit(g.dst, g.grainMask, x-r, y-r, 2*r, 2*r, 1)
 }

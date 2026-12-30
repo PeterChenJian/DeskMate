@@ -1,14 +1,14 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.0-beta.4.md)
+[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.0.md)
 
-**v2.0.0-beta.4** 使用 Go 和 Ebitengine，预览版使用独立启动项和配置，可与 v1 并存。
+**v2.0.0** 使用 Go 和 Ebitengine，升级后沿用 v2 的设置。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
 ![桌面伴侣 Linux 版，左侧是热带鱼和金龙鱼，右侧是双屏控制](docs/screenshots/tank.png)
 
-打开 **鱼缸**，点击水中任意位置就能投喂，也可以点 **＋ 投喂** 从水面中央撒下饲料。金龙鱼在中上层巡游，和六种小型热带鱼一起追逐饲料，水草和灯光随水波摆动。
+打开 **鱼缸**，点击水中任意位置就能投喂，也可以点 **＋ 投喂** 从水面中央撒下饲料。金龙鱼和六种小型热带鱼随呼吸开合嘴和鳃盖。抢食时鱼群保持间距，饵粒到达鱼嘴才会被吃掉。
 
 ## 屏保
 
@@ -26,13 +26,13 @@
 
 ### 动态天气
 
-输入城市名或拼音查询。天气页每 15 分钟更新一次，背景随当地日出、日落、云量和降水变化。照片用于表现天气状况，并非查询地点的实时影像。
+输入城市名或拼音查询。天气页每 15 分钟更新一次，背景随当地日出、日落、云量和降水变化。深夜云层和雨雪随天空调暗。实景每 36 秒轮换一次，最后 6 秒渐变。照片用于表现天气状况，并非查询地点的实时影像。
 
 ![上海的天气页，显示当地时间、气温、湿度和风速](docs/screenshots/weather.png)
 
 ### 翻页时钟
 
-仅时、分翻页，秒数在日期旁以小字更新。点击顶部版本号可查看更新时间。
+纯黑底搭配青色与玫红色轮廓，仅时、分翻页，秒数在日期旁以小字更新。点击顶部版本号可查看更新时间。
 
 ![24 小时制翻页时钟，秒数显示在右下角](docs/screenshots/clock.png)
 
@@ -42,20 +42,22 @@
 
 ## 安装
 
-运行 `go run ./packaging deb` 或 `go run ./packaging dmg`，在 `dist/preview/` 目录中获取预览包。[稳定版](https://github.com/PeterChenJian/DeskMate/releases/latest) 单独发布。以上截图来自 Linux 版。
+从测试版升级时，DEB 会替换已安装的预览包。用户级安装请运行 `./install.sh` 更新启动项。程序会沿用 v2 设置。macOS 用户安装正式版后可将旧的 DeskMate Preview 移出「应用程序」。
+
+运行 `go run ./packaging deb` 或 `go run ./packaging dmg`，在 `dist/stable/` 目录中获取安装包。也可直接[下载正式版](https://github.com/PeterChenJian/DeskMate/releases/latest)。
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Linux x86-64，X11 或 XWayland | `deskmate-preview_2.0.0.beta.4_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
-| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-beta.4-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
+| Linux x86-64，X11 或 XWayland | `deskmate_2.0.0_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
+| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.0-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
-**Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣预览版」或「DeskMate Preview」。
+**Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣」或「DeskMate」。
 
 ```sh
-sudo apt install ./deskmate-preview_2.0.0.beta.4_amd64.deb
+sudo apt install ./deskmate_2.0.0_amd64.deb
 ```
 
-**macOS** 打开磁盘映像，将 DeskMate Preview 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。独立副屏电源开关目前仅在 Linux 版提供。
+**macOS** 打开磁盘映像，将 DeskMate 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。独立副屏电源开关目前仅在 Linux 版提供。
 
 ## Linux 副屏设置
 
@@ -65,7 +67,7 @@ sudo apt install ./deskmate-preview_2.0.0.beta.4_amd64.deb
 
 ## 在 Ubuntu 上从源码构建
 
-在项目根目录运行以下命令，使用 Go 1.25 或更高版本。用户安装脚本会将程序复制到 `~/.local/bin/deskmate-preview` 并注册启动项。之后可以移动源码目录。
+在项目根目录运行以下命令，使用 Go 1.25 或更高版本。用户安装脚本会将程序复制到 `~/.local/bin/deskmate` 并注册启动项。之后可以移动源码目录。
 
 ```sh
 sudo apt install fonts-dejavu-core fonts-noto-cjk pkexec systemd ddcutil
@@ -73,7 +75,7 @@ go test ./...
 ./install.sh
 ```
 
-运行 `~/.local/bin/deskmate-preview status` 可检查屏幕识别结果，`~/.local/bin/deskmate-preview --version` 可查看版本及更新时间。制作 DEB 和 DMG 请参考[打包说明](packaging/README.md)。
+运行 `~/.local/bin/deskmate status` 可检查屏幕识别结果，`~/.local/bin/deskmate --version` 可查看版本及更新时间。制作 DEB 和 DMG 请参考[打包说明](packaging/README.md)。
 
 ## 数据和素材
 

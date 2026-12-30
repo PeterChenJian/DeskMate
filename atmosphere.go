@@ -92,53 +92,27 @@ func (g *widget) scene(dst *e.Image) {
 		light = cycle(minuteOfDay(local), 360, 1080, 60)
 	}
 	w, h := float64(target.Bounds().Dx()), float64(target.Bounds().Dy())
-	clear := kind == "clear" || kind == "partly"
 	night := light.night
-	if clear {
-		night *= .13
-	}
-	brightness := .88 + .12*light.elevation
-	var active [2]string
-	layer := func(photo string, alpha float64) {
-		if alpha <= 0 {
-			return
-		}
-		active[0], active[1] = "hd/"+photo+".jpg", active[0]
-		img := g.skyPhoto(photo + ".jpg")
+	exposure := nightExposure(local, light)
+	brightness := (.88 + .12*light.elevation) * exposure
+	active := map[string]bool{}
+	for _, layer := range backgrounds(kind, local, light) {
+		active["hd/"+layer.photo+".jpg"] = true
+		img := g.skyPhoto(layer.photo + ".jpg")
 		iw, ih := float64(img.Bounds().Dx()), float64(img.Bounds().Dy())
-		scale := max(w/iw, h/ih) * (1.08 + .012*math.Sin(t*.21))
+		scale := max(w/iw, h/ih) * (1.105 + .016*math.Sin(t*.24))
 		var op e.DrawImageOptions
 		op.GeoM.Scale(scale, scale)
-		op.GeoM.Translate((w-iw*scale)/2+w*.031*math.Sin(t*.19), (h-ih*scale)/2+h*.021*math.Cos(t*.15))
+		op.GeoM.Translate((w-iw*scale)/2+w*.041*math.Sin(t*.21), (h-ih*scale)/2+h*.032*math.Cos(t*.17))
 		op.Filter = e.FilterLinear
 		op.DisableMipmaps = true
-		op.ColorScale.Scale(float32(brightness*(1-.67*night+.19*light.dusk+.12*light.dawn)), float32(brightness*(1-.55*night)), float32(brightness*(1-.32*night-.15*light.dusk)), 1)
-		op.ColorScale.ScaleAlpha(float32(alpha))
+		op.ColorScale.Scale(float32(brightness*(1-.38*night+.19*light.dusk+.12*light.dawn)), float32(brightness*(1-.22*night)), float32(brightness*(1-.04*night-.15*light.dusk)), 1)
+		op.ColorScale.ScaleAlpha(float32(layer.alpha))
 		target.DrawImage(img, &op)
-	}
-	if clear {
-		photo := kind
-		if kind == "clear" {
-			photo = "day"
-		}
-		// Only two of the three photographs overlap during a transition.
-		if light.day > 0 {
-			layer(photo, 1)
-		}
-		if light.night == 0 {
-			layer("twilight", light.dawn+light.dusk)
-		} else {
-			if light.night < 1 {
-				layer("twilight", 1)
-			}
-			layer("night", light.night)
-		}
-	} else {
-		layer(kind, 1)
 	}
 	// Do not retain 4K textures for past conditions during long sessions.
 	for key := range g.skies {
-		if key != active[0] && key != active[1] {
+		if !active[key] {
 			if img := g.pictures[key]; img != nil {
 				img.Deallocate()
 				delete(g.pictures, key)
@@ -146,7 +120,7 @@ func (g *widget) scene(dst *e.Image) {
 			delete(g.skies, key)
 		}
 	}
-	g.skyMotion(target, kind, t, w, h, c.Wind, light)
+	g.skyMotion(target, kind, t, w, h, c.Wind, light, exposure)
 	finish()
 	if g.saver.child {
 		g.weatherCaption(dst, c, ok, kind, phase, local)
@@ -181,18 +155,18 @@ func (g *widget) scene(dst *e.Image) {
 }
 
 // Two independently drifting banks of vapor also move in clear weather.
-func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l illumination) {
+func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l illumination, exposure float64) {
 	wind = min(45, max(0, wind))
-	density := .56
+	density := .68
 	if kind == "clear" {
-		density = .39
+		density = .5
 	} else if kind == "fog" {
 		density = .9
 	}
 	for i := range 2 {
 		d := float64(i)
 		span := w * (1.15 - .3*d)
-		x := math.Mod(t*(.017+.012*d+wind*.0006)+d*.43, 1) * span
+		x := math.Mod(t*(.024+.018*d+wind*.0009)+d*.43, 1) * span
 		y := h * (-.17 + d*.24 + .045*math.Sin(.45*t+d))
 		for off := x - span; off < w; off += span {
 			img := g.pic("hd/vapor.png")
@@ -202,7 +176,7 @@ func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l i
 			op.Filter = e.FilterLinear
 			op.DisableMipmaps = true
 			op.ColorScale.Scale(float32(1-.54*l.night), float32(1-.43*l.night-.23*l.dusk), float32(1-.24*l.night-.47*l.dusk), 1)
-			op.ColorScale.ScaleAlpha(float32(density * (1 - .29*d)))
+			op.ColorScale.ScaleAlpha(float32(exposure * density * (1 - .29*d) * (.87 + .13*math.Sin(t*.61+d))))
 			dst.DrawImage(img, &op)
 		}
 	}
@@ -242,7 +216,7 @@ func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l i
 			op.GeoM.Scale(size/32, length/32)
 			op.GeoM.Rotate(-angle)
 			op.GeoM.Translate(x*w, y*h)
-			op.ColorScale.ScaleAlpha(float32(a))
+			op.ColorScale.ScaleAlpha(float32(a * math.Sqrt(exposure)))
 			op.Filter = e.FilterLinear
 			op.DisableMipmaps = true
 			dst.DrawImage(mask(32, 32, 16, 0), &op)
@@ -258,14 +232,14 @@ func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l i
 				op.GeoM.Scale(w*.004/32, h*.0016/32)
 				op.GeoM.Rotate(-.48)
 				op.GeoM.Translate(w*(start-age*.17+f*.115), h*.03+(age*.17-f*.115)*w*.52)
-				op.ColorScale.ScaleAlpha(float32(.87 * l.night * math.Sin(age*math.Pi/1.6) * (1 - f)))
+				op.ColorScale.ScaleAlpha(float32(.87 * math.Sqrt(exposure) * l.night * math.Sin(age*math.Pi/1.6) * (1 - f)))
 				op.Filter = e.FilterLinear
 				dst.DrawImage(mask(32, 32, 16, 0), &op)
 			}
 		}
 	}
 	if kind == "storm" && math.Mod(t, 10) < .8 {
-		blit(dst, mask(2, 2, 0, 0), 0, 0, w, h, .28*math.Sin(math.Mod(t, 10)*3.926))
+		blit(dst, mask(2, 2, 0, 0), 0, 0, w, h, .28*exposure*math.Sin(math.Mod(t, 10)*3.926))
 	}
 	// Preserve contrast behind the weather readout.
 	if g.shade == nil {
@@ -284,8 +258,7 @@ func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l i
 	blit(dst, g.shade, 0, 0, w, h, 1)
 }
 
-// Decode large JPEGs away from the render thread. A transition uses at most
-// two photos. Keep the small embedded copy visible until the upload is ready.
+// Decode large JPEGs away from the render thread. Keep the small embedded copy visible until the upload is ready.
 func (g *widget) skyPhoto(name string) *e.Image {
 	if !g.saver.child {
 		return g.pic(name)
