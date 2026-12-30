@@ -11,11 +11,32 @@ from gi.repository import Gdk, Gio, GLib, Gtk
 from pathlib import Path
 binary = sys.argv[1]
 APP_ID = "local.DeskMate"
-APP_NAME = "桌面伴侣"
+config_dir = Path(GLib.get_user_config_dir())
+config = config_dir / "deskmate" / "widget.json"
+# On first launch, import the previous app's city and selected page.
+source = config if config.exists() else config_dir / "screenpad" / "widget.json"
+try:
+    settings = json.loads(source.read_text())
+except (OSError, ValueError):
+    settings = {}
+preference = settings.get("language", "auto")
+if preference not in languages:
+    preference = "auto"
+locale_code = language_code(preference, GLib.get_language_names(), languages)
+t = languages[locale_code]
+APP_NAME = t["app"]
+reload_ui = False
+
+def display_name(name):
+    for hint, key in (("无 DDC 接口","noBus"), ("需安装 ddcutil","installDDC"), ("检查 DDC/CI","checkDDC")):
+        name = name.replace(hint, t[key])
+    return name
+
 GLib.set_prgname(APP_ID)
 GLib.set_application_name(APP_NAME)
 CSS = """
 window { background: transparent; color: #f3f2fa; }
+popover contents, dropdown listview { background: #252630; color: #f3f2fa; }
 .content { background: #17181f; border-radius: 24px; padding: 16px 20px 20px;
            border: 1px solid #393942; }
 .card { background: #252630; border-radius: 18px; padding: 16px 20px; }
@@ -73,15 +94,8 @@ CLOCK_HEIGHT = round(182*PANEL_WIDTH/W)
 
 class Panel:
     def __init__(self):
-        config_dir = Path(GLib.get_user_config_dir())
-        self.config = config_dir / "deskmate" / "widget.json"
-        # On first launch, import the previous app's city and selected page.
-        source = self.config if self.config.exists() else config_dir / "screenpad" / "widget.json"
-        try:
-            settings = json.loads(source.read_text())
-        except (OSError, ValueError):
-            settings = {}
-        self.city = settings.get("city", "上海")
+        self.config = config
+        self.city = settings.get("city", "上海" if locale_code.startswith("zh") else "Shanghai")
         self.mode = None
         self.last_weather = 0
         self.weather_city = None
@@ -119,7 +133,7 @@ class Panel:
         self.stack.add_named(clock, "clock")
         self.stack.add_named(self.weather_page(), "weather")
         aquarium = Gtk.Overlay()
-        self.water = Gtk.Picture(tooltip_text="点击水面投喂")
+        self.water = Gtk.Picture(tooltip_text=t["feedHint"])
         self.water.set_cursor_from_name("pointer")
         aquarium.set_size_request(PANEL_WIDTH, PANEL_HEIGHT)
         aquarium.add_overlay(self.water)
@@ -127,14 +141,14 @@ class Panel:
         click.connect("pressed", lambda _, n, x, y: self.tank.feed(
             x*W/self.water.get_width(), y*H/self.water.get_height()))
         self.water.add_controller(click)
-        feed = Gtk.Button(label="＋ 投喂", halign=Gtk.Align.START, valign=Gtk.Align.START,
+        feed = Gtk.Button(label="＋ " + t["feed"], halign=Gtk.Align.START, valign=Gtk.Align.START,
                           css_classes=["feed"])
         feed.connect("clicked", lambda *_: self.tank.feed(W/2, 8))
         aquarium.add_overlay(feed)
         self.stack.add_named(aquarium, "tank")
         self.buttons = {}
-        for name, title in (("clock","时钟"), ("weather","天气"), ("tank","鱼缸")):
-            button = Gtk.ToggleButton(label=title)
+        for name in ("clock", "weather", "tank"):
+            button = Gtk.ToggleButton(label=t[name])
             if self.buttons:
                 button.set_group(self.buttons["clock"])
             self.buttons[name] = button
@@ -145,7 +159,7 @@ class Panel:
     def save(self):
         try:
             self.config.parent.mkdir(parents=True, exist_ok=True)
-            self.config.write_text(json.dumps({"page":self.mode, "city":self.city}))
+            self.config.write_text(json.dumps({"page":self.mode, "city":self.city, "language":preference}))
         except OSError as err:
             print(err, file=sys.stderr)
 
@@ -188,8 +202,8 @@ class Panel:
                 self.current = digits
                 self.flip_start = time.monotonic()
                 self.redraw = True
-            self.date.set_text(f"{now.year} 年 {now.month} 月 {now.day} 日    星期{'一二三四五六日'[now.weekday()]}")
-            self.seconds.set_text(f"{now.second:02d} 秒")
+            self.date.set_text(f"{now:%Y-%m-%d}    {t['weekdays'].split()[now.weekday()]}")
+            self.seconds.set_text(f"{now.second:02d} {t['seconds']}")
             if self.redraw:
                 progress = min(1, (time.monotonic()-self.flip_start)/.43)
                 if self.previous == digits or not Gtk.Settings.get_default().get_property("gtk-enable-animations"):
@@ -225,10 +239,10 @@ class Panel:
         page.add_css_class("weather")
         search = box(False, 8)
         search.set_halign(Gtk.Align.START)
-        self.entry = Gtk.Entry(text=self.city, placeholder_text="输入城市或拼音", hexpand=True,
+        self.entry = Gtk.Entry(text=self.city, placeholder_text=t["city"], hexpand=True,
                                max_length=32, width_chars=12)
         self.entry.connect("activate", lambda *_: self.query(self.entry.get_text()))
-        self.search = Gtk.Button(label="查询")
+        self.search = Gtk.Button(label=t["search"])
         self.search.connect("clicked", lambda *_: self.query(self.entry.get_text()))
         search.append(self.entry)
         search.append(self.search)
@@ -252,8 +266,8 @@ class Panel:
         self.loading = True
         self.search.set_sensitive(False)
         if not self.last_weather or city != self.city:
-            self.source.set_text("正在查询天气…")
-        job = Gio.Subprocess.new([binary, "weather", city.strip()], Gio.SubprocessFlags.STDOUT_PIPE)
+            self.source.set_text(t["loading"])
+        job = Gio.Subprocess.new([binary, "weather", city.strip(), locale_code.split("-")[0]], Gio.SubprocessFlags.STDOUT_PIPE)
         job.communicate_utf8_async(None, None, self.weather_done, city.strip())
 
     def weather_done(self, job, result, city):
@@ -265,7 +279,7 @@ class Panel:
             data = json.loads(output)
             info = data["current"]
         except (GLib.Error, ValueError, KeyError):
-            self.source.set_text("获取失败，请检查网络或城市名后重试")
+            self.source.set_text(t["failed"])
             self.weather_city = None
             return
         self.city = city
@@ -273,8 +287,8 @@ class Panel:
         self.weather = Weather(data)
         self.redraw = True
         self.temp.set_text(f"{info['temperature_2m']:.0f}°C")
-        self.sky.set_text(self.weather.name)
-        self.detail.set_text(f"湿度 {info['relative_humidity_2m']}%     风速 {info['wind_speed_10m']:.0f} km/h")
+        self.sky.set_text(t[self.weather.kind])
+        self.detail.set_text(f"{t['humidity']} {info['relative_humidity_2m']}%     {t['wind']} {info['wind_speed_10m']:.0f} km/h")
         self.weather_city = data["city"][:12]
         self.update_local_time()
 
@@ -282,8 +296,8 @@ class Panel:
         self.weather_minute = int(time.time()//60)
         self.weather.set_local_time()
         self.redraw = True
-        self.source.set_text(f"{self.weather_city}  ·  当地 {self.weather.local_time}  ·  "
-                             f"{self.weather.phase}  ·  Open-Meteo")
+        self.source.set_text(f"{self.weather_city}  ·  {t['local']} {self.weather.local_time}  ·  "
+                             f"{t[self.weather.phase]}  ·  Open-Meteo")
 
 
 class Controls(Gtk.ApplicationWindow):
@@ -295,7 +309,7 @@ class Controls(Gtk.ApplicationWindow):
         self.syncing = self.busy = self.rescan = False
         self.ids, self.subtitles, self.choices = {}, {}, []
         self.selected = ""
-        self.selector = Gtk.MenuButton(icon_name="pan-down-symbolic", tooltip_text="选择副屏",
+        self.selector = Gtk.MenuButton(icon_name="pan-down-symbolic", tooltip_text=t["select"],
                                        valign=Gtk.Align.CENTER)
         self.selector.set_popover(Gtk.Popover())
         self.mutter = None
@@ -309,7 +323,7 @@ class Controls(Gtk.ApplicationWindow):
                                 self.read_primary() if name == "MonitorsChanged" else None)
         except GLib.Error:
             pass
-        self.switch = Gtk.Switch(valign=Gtk.Align.CENTER, tooltip_text="副屏电源")
+        self.switch = Gtk.Switch(valign=Gtk.Align.CENTER, tooltip_text=t["pad"] + " · " + t["power"])
         self.switch.connect("notify::active", self.toggle)
         body = box(True, 12)
         body.add_css_class("content")
@@ -317,7 +331,7 @@ class Controls(Gtk.ApplicationWindow):
         self.panel = Panel()
         head = box(False, 20)
         head.append(self.panel.tabs)
-        handle = Gtk.WindowHandle(hexpand=True, tooltip_text="拖动组件 · 右键打开窗口菜单")
+        handle = Gtk.WindowHandle(hexpand=True, tooltip_text=t["drag"])
         grip = box(False, 9)
         grip.append(Gtk.Image.new_from_icon_name("list-drag-handle-symbolic"))
         grip.append(label(APP_NAME, "title"))
@@ -325,16 +339,28 @@ class Controls(Gtk.ApplicationWindow):
         head.append(handle)
         version = os.getenv("DESKMATE_VERSION", "开发版")
         updated = os.getenv("DESKMATE_UPDATED", "").replace("T", " ")
-        about = Gtk.MenuButton(label="v" + version, tooltip_text="关于桌面伴侣",
+        about = Gtk.MenuButton(label="v" + version, tooltip_text=t["about"],
                                valign=Gtk.Align.CENTER)
         info = Gtk.Popover()
         details = box(True, 8)
-        details.append(label(f"桌面伴侣 · DeskMate  {version}", "title"))
-        details.append(label(f"更新时间  {updated}", "subtitle"))
+        details.append(label(f"DeskMate  {version}", "title"))
+        details.append(label(f"{t['updated']}  {updated}", "subtitle"))
+        details.append(label(t["language"] if locale_code == "en" else t["language"] + " / Language", "subtitle"))
+        codes = ["auto", *languages]
+        picker = Gtk.DropDown.new_from_strings([t["auto"]] + [item["native"] for item in languages.values()])
+        picker.set_selected(codes.index(preference))
+        def switch_language(widget, _):
+            global preference, reload_ui
+            preference = codes[widget.get_selected()]
+            self.panel.save()
+            reload_ui = True
+            self.close()
+        picker.connect("notify::selected", switch_language)
+        details.append(picker)
         info.set_child(details)
         about.set_popover(info)
         head.append(about)
-        close = Gtk.Button(icon_name="window-close-symbolic", tooltip_text="关闭组件",
+        close = Gtk.Button(icon_name="window-close-symbolic", tooltip_text=t["close"],
                            css_classes=["dismiss"], valign=Gtk.Align.CENTER)
         close.connect("clicked", lambda *_: self.close())
         head.append(close)
@@ -343,8 +369,8 @@ class Controls(Gtk.ApplicationWindow):
         row.append(self.panel.stack)
         cards = box(True, 12)
         cards.set_size_request(376, -1)
-        cards.append(self.card("main", "主屏", "内置显示器", "computer-symbolic"))
-        cards.append(self.card("pad", "副屏", "检测中", "video-display-symbolic"))
+        cards.append(self.card("main", t["main"], t["screen"], "computer-symbolic"))
+        cards.append(self.card("pad", t["pad"], t["detecting"], "video-display-symbolic"))
         row.append(cards)
         body.append(row)
         self.error = label("", "error")
@@ -386,8 +412,8 @@ class Controls(Gtk.ApplicationWindow):
                 GLib.source_remove(self.timers.pop(key))
         self.ids = ids
         for key in self.ids:
-            default = "选择显示器" if key=="pad" and choices else "未检测到屏幕"
-            name = data.get(key+"_name", default)
+            default = t["select"] if key=="pad" and choices else t["absent"]
+            name = display_name(data.get(key+"_name", default))
             self.subtitles[key].set_text(name)
             self.subtitles[key].set_tooltip_text(name)
         self.selector.set_visible(len(choices)>1 or bool(choices and not self.ids["pad"]))
@@ -395,7 +421,7 @@ class Controls(Gtk.ApplicationWindow):
             self.choices = choices
             items = box(True, 4)
             for d in choices:
-                btn = Gtk.Button(label=d["name"])
+                btn = Gtk.Button(label=display_name(d["name"]))
                 btn.connect("clicked", self.choose_display, d["id"])
                 items.append(btn)
             self.selector.get_popover().set_child(items)
@@ -440,7 +466,7 @@ class Controls(Gtk.ApplicationWindow):
         scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 1, 100, 1)
         scale.set_hexpand(True)
         scale.set_round_digits(0)
-        scale.set_tooltip_text(title + "亮度")
+        scale.set_tooltip_text(title + " · " + t["brightness"])
         scale.connect("value-changed", self.adjust, key)
         self.scales[key] = scale
         for size in (14, 21):
@@ -488,9 +514,9 @@ class Controls(Gtk.ApplicationWindow):
                       (data.get("power", True) and "power" not in self.pending))
             scale.set_sensitive(bool(enabled))
             scale.set_value(data.get(key, 1))
-            text = f"{data[key]}%" if key in data else "不可用"
+            text = f"{data[key]}%" if key in data else t["unavailable"]
             if key == "pad" and data.get("power") is False:
-                text = "已关闭"
+                text = t["off"]
             self.values[key].set_text(text)
         self.syncing = False
 
@@ -526,9 +552,9 @@ class Controls(Gtk.ApplicationWindow):
             _, output, _ = job.communicate_utf8_finish(result)
             data = json.loads(output)
         except (GLib.Error, ValueError):
-            data = {"error": "无法获取屏幕状态"}
+            data = {"error": t["displayError"]}
         self.refresh(data)
-        self.error.set_text(data.get("error", ""))
+        self.error.set_text(data.get("error", "") if locale_code == "zh-CN" else t["displayError"])
         self.error.set_visible("error" in data)
         self.busy = False
         self.selector.set_sensitive(True)
@@ -545,4 +571,5 @@ def activate(app):
 
 app = Gtk.Application(application_id=APP_ID)
 app.connect("activate", activate)
-sys.exit(app.run([]))
+result = app.run([])
+sys.exit(42 if reload_ui else result)

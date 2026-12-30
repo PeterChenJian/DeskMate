@@ -4,11 +4,37 @@ const prefs={
   get(key,fallback){try{return localStorage.getItem(key)||fallback}catch{return fallback}},
   set(key,v){try{localStorage.setItem(key,v)}catch{}}
 };
+function systemLanguage(){
+  for(const tag of navigator.languages){
+    const base=tag.split('-')[0];
+    if(base==='zh')return /-(TW|HK|MO|Hant)/i.test(tag)?'zh-TW':'zh-CN';
+    if(base==='pt')return 'pt-BR';
+    if(Object.hasOwn(languages,base))return base;
+  }
+  return 'en';
+}
+const preference=prefs.get('language','auto');
+const locale=Object.hasOwn(languages,preference)?preference:systemLanguage();
+const t=languages[locale];
+document.documentElement.lang=locale;
+document.title=$('strong').textContent=t.app;
+for(const button of document.querySelectorAll('nav button'))button.textContent=t[button.dataset.page];
+$('#settings').textContent=t.displays;
+$('#updated').textContent=t.updated;
+$('#language').textContent=locale==='en'?t.language:t.language+' / Language';
+$('#locale').add(new Option(t.auto,'auto'));
+for(const [id,dictionary] of Object.entries(languages))$('#locale').add(new Option(dictionary.native,id));
+$('#locale').value=preference;
+$('#locale').onchange=e=>{prefs.set('language',e.target.value);location.reload()};
+$('#city').setAttribute('aria-label',t.city);
+$('form button').textContent=t.search;
+$('#feed').textContent='＋ '+t.feed;
+$('#tank canvas').title=t.feedHint;
 const post=s=>window.webkit?.messageHandlers.desk.postMessage(s);
-const cards=['主屏','副屏'].map((name,i)=>{
+const cards=[t.main,t.pad].map((name,i)=>{
   const card=document.createElement('div');
   card.className='card';
-  card.innerHTML='<div class="row"><svg class="monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><b>'+name+'</b><select hidden></select><output>检测中</output></div><div class="row">☼<input disabled type="range" min="1" max="100" aria-label="'+name+'亮度">☀</div>';
+  card.innerHTML='<div class="row"><svg class="monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg><b>'+name+'</b><select hidden></select><output>' + t.detecting + '</output></div><div class="row">☼<input disabled type="range" min="1" max="100" aria-label="'+name+' '+t.brightness+'">☀</div>';
   $('aside').append(card);
   const input=card.querySelector('input'),out=card.querySelector('output'),select=card.querySelector('select');
   select.onchange=()=>post('status');
@@ -26,13 +52,13 @@ window.updateScreens=displays=>{
     const previous=Number(select.value);
     select.hidden=i===0||displays.length<3;
     if(i===1){
-      select.replaceChildren(...displays.slice(1).map((d,j)=>new Option('屏幕 '+(j+2),d.ID,false,d.ID===previous)));
+      select.replaceChildren(...displays.slice(1).map((d,j)=>new Option(t.screen+' '+(j+2),d.ID,false,d.ID===previous)));
     }
     const d=i===0?displays[0]:displays.find(d=>d.ID===Number(select.value));
     input.disabled=!d||d.Brightness<0;
     input.dataset.id=d?.ID||'';
     input.value=input.disabled?1:d.Brightness;
-    out.textContent=!d?'未连接':input.disabled?'系统设置':d.Brightness+'%';
+    out.textContent=!d?t.absent:input.disabled?t.displays:d.Brightness+'%';
   });
 };
 $('#settings').onclick=()=>post('settings');
@@ -60,23 +86,23 @@ function tickClock(){
     flap.textContent=previous;flap.className='flap';
     el.append(flap);flap.onanimationend=()=>flap.remove();
   });
-  $('#date').textContent=now.toLocaleDateString('zh-CN',{dateStyle:'full'});
-  $('#sec').textContent=String(now.getSeconds()).padStart(2,'0')+' 秒';
+  $('#date').textContent=now.toLocaleDateString(locale,{dateStyle:'full'});
+  $('#sec').textContent=String(now.getSeconds()).padStart(2,'0')+' '+t.seconds;
 }
 
 let weather,fetching=false,lastQuery=0;
-$('#city').value=prefs.get('city','上海');
+$('#city').value=prefs.get('city','Shanghai');
 async function query(city){
   if(fetching||!city)return;
   fetching=true;
-  $('#source').textContent='正在更新天气…';
+  $('#source').textContent=t.loading;
   try{
     const json=async url=>{
       const response=await fetch(url,{signal:AbortSignal.timeout(16000)});
       if(!response.ok)throw Error();
       return response.json();
     };
-    const places=await json('https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&name='+encodeURIComponent(city));
+    const places=await json('https://geocoding-api.open-meteo.com/v1/search?count=1&language='+locale.split('-')[0]+'&name='+encodeURIComponent(city));
     const {latitude,longitude,name}=places.results[0];
     const data=await json('https://api.open-meteo.com/v1/forecast?timezone=auto&forecast_days=1&daily=sunrise,sunset&current=temperature_2m,weather_code,is_day,relative_humidity_2m,wind_speed_10m&latitude='+latitude+'&longitude='+longitude);
     weather={...data,name};
@@ -84,12 +110,12 @@ async function query(city){
     const v=data.current,k=v.weather_code;
     weather.type=k>=95?'storm':k>=71&&k<=77||k===85||k===86?'snow':k>=51?'rain':k>=45?'fog':k===3?'cloud':k===2?'partly':'day';
     $('#temperature').textContent=Math.round(v.temperature_2m)+'°C';
-    $('#sky').textContent=({storm:'雷雨',snow:'降雪',rain:'降雨',fog:'雾',cloud:'阴',partly:'多云',day:'晴'})[weather.type];
-    $('#report').textContent='湿度 '+v.relative_humidity_2m+'%　风速 '+Math.round(v.wind_speed_10m)+' km/h';
+    $('#sky').textContent=t[weather.type==='day'?'clear':weather.type];
+    $('#report').textContent=t.humidity+' '+v.relative_humidity_2m+'%　'+t.wind+' '+Math.round(v.wind_speed_10m)+' km/h';
   }catch{
     weather=null;
     for(const id of ['temperature','sky','report'])$('#'+id).textContent='';
-    $('#source').textContent='获取失败，请检查网络和城市名后重试';
+    $('#source').textContent=t.failed;
   }finally{lastQuery=Date.now();fetching=false}
 }
 $('form').onsubmit=e=>{e.preventDefault();query($('#city').value.trim())};
@@ -99,10 +125,10 @@ function weatherTime(){
   const minutes=s=>Number(s.slice(-5,-3))*60+Number(s.slice(-2));
   const now=minutes(time),rise=minutes(weather.daily.sunrise[0]||'06:00'),set=minutes(weather.daily.sunset[0]||'18:00');
   weather.night=now<rise||now>=set;
-  const phase=weather.night?'夜间':now-rise<60?'清晨':set-now<60?'黄昏':'白天';
+  const phase=weather.night?'night':now-rise<60?'morning':set-now<60?'dusk':'day';
   weather.photo=weather.type;
-  if(['day','partly'].includes(weather.type))weather.photo=weather.night?'night':phase==='白天'?weather.type:'twilight';
-  $('#source').textContent=weather.name+' · 当地 '+time+' · '+phase+' · Open-Meteo';
+  if(['day','partly'].includes(weather.type))weather.photo=weather.night?'night':phase==='day'?weather.type:'twilight';
+  $('#source').textContent=weather.name+' · '+t.local+' '+time+' · '+t[phase]+' · Open-Meteo';
 }
 function forecast(c,t){
   const scene=weather?.photo||'cloud',kind=weather?.type||'cloud';
@@ -207,7 +233,7 @@ function select(next){
 function tick(){
   if(page==='clock')tickClock();
   if(page==='weather'){
-    if(Date.now()-lastQuery>900000)query(prefs.get('city','上海'));
+    if(Date.now()-lastQuery>900000)query(prefs.get('city','Shanghai'));
     weatherTime();
   }
 }

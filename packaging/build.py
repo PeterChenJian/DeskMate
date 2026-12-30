@@ -1,6 +1,7 @@
 """Build both packages from the project root. See packaging/README.md."""
 from datetime import datetime
 import hashlib
+import json
 import os
 from pathlib import Path
 import plistlib
@@ -100,7 +101,7 @@ def darwin(tmp):
         slices.append(tmp/arch)
         run('go','build','-buildvcs=false','-trimpath','-ldflags','-s -w','-o',slices[-1],'.',cwd=mac,env=env)
     universal(slices,exe)
-    info = dict(CFBundleName='DeskMate', CFBundleDisplayName='桌面伴侣',CFBundleExecutable='DeskMate',
+    info = dict(CFBundleName='DeskMate', CFBundleDisplayName='DeskMate', CFBundleLocalizations=list(json.loads((root/'languages.json').read_text())),CFBundleExecutable='DeskMate',
                 CFBundleIdentifier='local.DeskMate',CFBundlePackageType='APPL',CFBundleIconFile='DeskMate.icns',
                 CFBundleVersion=version,CFBundleShortVersionString=version,CFBundleInfoDictionaryVersion='6.0',
                 LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True,DeskMateUpdated=stamp)
@@ -110,6 +111,7 @@ def darwin(tmp):
     shutil.copytree(root/'assets',resources/'assets')
     (resources/'index.html').write_text((mac/'index.html').read_text()
         .replace('@VERSION@',version).replace('@UPDATED@',stamp.replace('T',' ')))
+    (resources/'languages.js').write_text('window.languages = ' + (root/'languages.json').read_text() + ';')
     shutil.copyfile(mac/'app.js', resources/'app.js')
     mod=subprocess.check_output(['go','list','-m','-f','{{.Dir}}','github.com/ebitengine/purego'],cwd=mac,text=True).strip()
     shutil.copyfile(Path(mod)/'LICENSE',resources/'purego-LICENSE.txt')

@@ -97,8 +97,8 @@ class SceneTests(unittest.TestCase):
                                        "time": "2026-12-30T16:45"},
                            "sunrise": "2026-12-30T06:52",
                            "sunset": "2026-12-30T17:00", "timezone": "Asia/Shanghai"})
-        for clock, phase in [("06:45","夜间"),("06:52","清晨"),("12:00","白天"),
-                             ("16:59","黄昏"),("17:00","夜间")]:
+        for clock, phase in [("06:45","night"),("06:52","morning"),("12:00","day"),
+                             ("16:59","dusk"),("17:00","night")]:
             weather.set_local_time(datetime.fromisoformat("2026-12-30T"+clock))
             self.assertEqual(weather.phase, phase)
             self.assertEqual(weather.local_time, clock)

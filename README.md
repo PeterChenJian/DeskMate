@@ -4,27 +4,31 @@
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
-![DeskMate on Linux showing six species of tropical fish, snowball shrimp and two display controls](docs/screenshots/tank.png)
+![DeskMate on Linux showing six species of tropical fish, snowball shrimp and two display controls](docs/screenshots/en/tank.png)
 
-The **鱼缸** tab opens the aquarium. Click anywhere in the water to drop food there, or use **＋ 投喂** to feed the fish from the center. Watch the shrimp forage on the gravel as the plants sway with the light.
+The **Aquarium** tab opens the aquarium. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. Watch the shrimp forage on the gravel as the plants sway with the light.
 
 ## Weather and clock
 
-### 天气 · Weather
+### Weather
 
 Search by city name or pinyin. The backdrop follows local sunrise, sunset, cloud cover and precipitation. DeskMate refreshes conditions every 15 minutes while the tab is open. The photographs illustrate conditions and may show another location.
 
-![An overcast evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/weather.png)
+![An overcast evening in the weather view with Shanghai temperature, humidity and wind speed](docs/screenshots/en/weather.png)
 
-### 时钟 · Flip clock
+### Flip clock
 
 Only the hour and minute cards flip. Seconds update quietly beside the date. Click the version number in the top bar to see the build time.
 
-![A 24-hour flip clock with seconds below the cards](docs/screenshots/clock.png)
+![A 24-hour flip clock with seconds below the cards](docs/screenshots/en/clock.png)
+
+## Language
+
+DeskMate follows your system language and falls back to English. Click the **version number → Language** to choose English, Simplified Chinese, Traditional Chinese, Japanese, Korean, Spanish, French, German, Brazilian Portuguese or Russian. Your choice is saved. Select **System default** to follow your computer again.
 
 ## Install
 
-The app interface is in Simplified Chinese. The screenshots above show the Linux build.
+The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
@@ -45,7 +49,7 @@ sudo apt install ./deskmate_1.0.0_amd64.deb
 
 - **Laptop panels** — DeskMate detects Linux backlight devices, including ASUS ScreenPad. Brightness uses systemd-logind. The secondary power switch may request authentication. Turning off the backlight preserves the desktop layout.
 - **External monitors** — Enable DDC/CI in the monitor menu, install `ddcutil` and check access with `ddcutil detect`. Brightness uses VCP 10 and power uses D6. Some sleeping monitors require their physical power button to wake up.
-- **Multiple displays** — Use the dropdown on the **副屏** card to select a secondary display. Unavailable controls are disabled. The clock, weather and aquarium also work on single-screen computers.
+- **Multiple displays** — Use the dropdown on the **Secondary** card to select a secondary display. Unavailable controls are disabled. The clock, weather and aquarium also work on single-screen computers.
 
 ## Build from source on Ubuntu
 
@@ -54,7 +58,7 @@ Run these commands from the repository root with Go 1.20 or newer. The user inst
 ```sh
 sudo apt install golang-go python3-gi python3-cairo python3-pil gir1.2-gtk-4.0 pkexec systemd
 go test ./...
-python3 -B -m unittest test_scenes.py
+python3 -B -m unittest discover
 go build -o deskmate .
 ./install.sh
 ```
@@ -63,6 +67,6 @@ Use `./deskmate status` to inspect detected displays and `./deskmate --version` 
 
 ## Data and credits
 
-The Linux app saves the last city and tab in `~/.config/deskmate/widget.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
+The Linux app saves the last city, tab and language preference in `~/.config/deskmate/widget.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
 
-**Search keywords** — desktop widget, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, GTK4, Go, flip clock, animated weather, virtual aquarium, snowball shrimp.
+**Search keywords** — multilingual desktop widget, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, GTK4, Go, flip clock, animated weather, virtual aquarium, snowball shrimp.

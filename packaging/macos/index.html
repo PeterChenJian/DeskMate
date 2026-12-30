@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; style-src 'unsafe-inline'; connect-src https://geocoding-api.open-meteo.com https://api.open-meteo.com; object-src 'none'; base-uri 'none'">
-<title>桌面伴侣</title>
+<title>DeskMate</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:16px 21px;background:#17181f;color:#f5f4fe;font:16px -apple-system,BlinkMacSystemFont,sans-serif;display:grid;grid-template-columns:672px 376px;grid-template-rows:40px 331px;gap:12px 20px;user-select:none;overflow:hidden}
@@ -44,17 +44,21 @@ aside{display:grid;gap:12px;grid-template-rows:1fr 1fr}
 .row output{margin-left:auto}
 input[type=range]{accent-color:#b19aff;padding:0;flex:1}
 select{max-width:132px;font-size:13px}
+#locale{max-width:230px}
+.card .row{gap:8px;font-size:14px}
+.card select{max-width:110px}
 </style>
-<nav><button data-page="clock">时钟</button><button data-page="weather">天气</button><button data-page="tank">鱼缸</button></nav>
-<header><strong>桌面伴侣</strong><button id="settings">显示器设置</button>
-<details><summary>v@VERSION@</summary><div>桌面伴侣 · DeskMate @VERSION@<br><small>更新时间　@UPDATED@</small></div></details></header>
+<nav><button data-page="clock">Clock</button><button data-page="weather">Weather</button><button data-page="tank">Aquarium</button></nav>
+<header><strong>DeskMate</strong><button id="settings">Displays</button>
+<details><summary>v@VERSION@</summary><div>DeskMate @VERSION@<br><small><span id="updated"></span>　@UPDATED@</small><br><label><span id="language"></span> <select id="locale"></select></label></div></details></header>
 <main>
 <section id="clock"><div id="digits"><div class="digit"></div>:<div class="digit"></div></div><footer><b id="date"></b><span id="sec"></span></footer></section>
 <section id="weather" hidden><canvas width="1024" height="504"></canvas>
-<form><input id="city" maxlength="32" aria-label="城市" required><button>查询</button></form>
+<form><input id="city" maxlength="32" aria-label="City" required><button>Search</button></form>
 <div id="readings"><b id="temperature"></b><b id="sky"></b><p id="report"></p><small id="source"></small></div></section>
-<section id="tank" hidden><canvas width="1024" height="504"></canvas><button id="feed">＋ 投喂</button></section>
+<section id="tank" hidden><canvas width="1024" height="504"></canvas><button id="feed">＋ Feed</button></section>
 </main>
 <aside></aside>
+<script src="languages.js"></script>
 <script src="app.js"></script>
 </html>

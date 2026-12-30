@@ -116,6 +116,9 @@ func setBrightness(d display, percent int) error {
 	return nil
 }
 
+//go:embed languages.json
+var translations string
+
 //go:embed ui.py
 var ui string
 
@@ -155,8 +158,12 @@ func main() {
 		}
 		return
 	}
-	if len(os.Args) == 3 && os.Args[1] == "weather" {
-		data, err := forecast(os.Args[2])
+	if (len(os.Args) == 3 || len(os.Args) == 4) && os.Args[1] == "weather" {
+		lang := "en"
+		if len(os.Args) == 4 {
+			lang = os.Args[3]
+		}
+		data, err := forecast(os.Args[2], lang)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
@@ -200,11 +207,18 @@ func main() {
 	if err != nil {
 		panic(err)
 	}
-	cmd := exec.Command("/usr/bin/python3", "-I", "-c", scenes+"\n"+ui, path)
-	cmd.Env = append(os.Environ(), "DESKMATE_VERSION="+version, "DESKMATE_UPDATED="+updated)
-	cmd.Stderr = os.Stderr
-	if err := cmd.Run(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+	// Reload the renderer after a language change, keeping the Go launcher alive.
+	for {
+		cmd := exec.Command("/usr/bin/python3", "-I", "-c", "languages = "+translations+"\n"+scenes+"\n"+ui, path)
+		cmd.Env = append(os.Environ(), "DESKMATE_VERSION="+version, "DESKMATE_UPDATED="+updated)
+		cmd.Stderr = os.Stderr
+		if err := cmd.Run(); err != nil {
+			if cmd.ProcessState != nil && cmd.ProcessState.ExitCode() == 42 {
+				continue
+			}
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
 	}
 }

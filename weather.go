@@ -46,7 +46,7 @@ type conditions struct {
 	Time        string   `json:"time"`
 }
 
-func forecast(city string) (map[string]any, error) {
+func forecast(city, language string) (map[string]any, error) {
 	city = strings.TrimSpace(city)
 	if city == "" || len([]rune(city)) > 32 {
 		return nil, errors.New("请输入城市名称")
@@ -59,7 +59,7 @@ func forecast(city string) (map[string]any, error) {
 			Latitude, Longitude float64
 		}
 	}
-	if err := getJSON(ctx, "https://geocoding-api.open-meteo.com/v1/search?count=1&language=zh&name="+url.QueryEscape(city), &locations); err != nil {
+	if err := getJSON(ctx, "https://geocoding-api.open-meteo.com/v1/search?count=1&language="+url.QueryEscape(language)+"&name="+url.QueryEscape(city), &locations); err != nil {
 		return nil, err
 	}
 	if len(locations.Results) == 0 {

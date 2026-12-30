@@ -471,13 +471,13 @@ class Weather:
         code = info.get("weather_code", 0)
         self.wind = min(45, info.get("wind_speed_10m", 8))
         self.day = bool(info.get("is_day", 0))
-        self.kind, self.name = (
-            ("storm", "雷雨") if code >= 95 else
-            ("snow", "降雪") if 71 <= code <= 77 or code in (85, 86) else
-            ("rain", "降雨") if code >= 51 else
-            ("fog", "雾") if code in (45, 48) else
-            ("cloud", "阴") if code == 3 else
-            ("partly", "多云") if code == 2 else ("clear", "晴"))
+        self.kind = (
+            "storm" if code >= 95 else
+            "snow" if 71 <= code <= 77 or code in (85, 86) else
+            "rain" if code >= 51 else
+            "fog" if code in (45, 48) else
+            "cloud" if code == 3 else
+            "partly" if code == 2 else "clear")
         self.heavy = code in (55, 65, 67, 75, 82, 86, 95, 96, 99)
         try:
             self.zone = ZoneInfo(data["timezone"]) if data and data.get("timezone") else None
@@ -497,7 +497,7 @@ class Weather:
         self.local_time = now.strftime("%H:%M")
         minutes = now.hour*60 + now.minute
         self.twilight = False
-        self.phase = "白天" if self.day else "夜间"
+        self.phase = "day" if self.day else "night"
         self.sun_height = .7
         if self.sunrise and self.sunset:
             rise, setting = (datetime.fromisoformat(s) for s in (self.sunrise, self.sunset))
@@ -506,8 +506,8 @@ class Weather:
                 self.day = start <= minutes < end
                 self.sun_height = max(0, sin(pi*(minutes-start)/(end-start)))
                 self.twilight = self.day and min(minutes-start,end-minutes) <= 60
-                self.phase = ("夜间" if not self.day else "清晨" if minutes-start<=60 else
-                              "黄昏" if end-minutes<=60 else "白天")
+                self.phase = ("night" if not self.day else "morning" if minutes-start<=60 else
+                              "dusk" if end-minutes<=60 else "day")
         elif self.sunset and self.observed:
             self.twilight = self.day and abs((datetime.fromisoformat(self.sunset)-
                                               datetime.fromisoformat(self.observed)).total_seconds()) <= 3600
@@ -518,7 +518,7 @@ class Weather:
         else:
             self.theme = "day" if self.kind == "clear" else self.kind
         self.scene = self.theme
-        if not self.day and self.kind not in ("clear", "partly"):
+        if not self.day and self.kind not in "clear":
             self.scene = self.kind
         if self.twilight and self.kind == "cloud":
             self.scene = "cloud"
@@ -532,13 +532,13 @@ class Weather:
             paint(c, "04102c", .64)
             c.paint()
         if self.twilight:
-            glow(c, 389, 100, 257, "ff9963" if self.phase=="黄昏" else "ffcc99", .35)
+            glow(c, 389, 100, 257, "ff9963" if self.phase=="dusk" else "ffcc99", .35)
         if self.scene == "night":
             for i in range(56):
                 circle(c, (73*i)%W, (43*i)%78, .35+i%3*.15)
                 paint(c, "f0fbff", .43+.35*sin(t*1.6+i))
                 c.fill()
-        if self.day and self.kind in ("clear", "partly"):
+        if self.day and self.kind in "clear":
             x, y = 380+13*sin(.28*t), 89-92*self.sun_height
             glow(c,x,y,145,"fff0a7",.38+.09*sin(.94*t))
             for i in range(4):
@@ -602,3 +602,18 @@ class Weather:
         shade.add_color_stop_rgba(1,.04,.07,.17,0)
         c.set_source(shade)
         c.paint()
+
+
+def language_code(preference, locales, available):
+    if preference in available:
+        return preference
+    for locale in locales:
+        tag = locale.lower().split(".")[0].replace("_", "-")
+        base = tag.split("-")[0]
+        if base == "zh":
+            return "zh-TW" if set(tag.split("-")) & {"tw", "hk", "mo", "hant"} else "zh-CN"
+        if base == "pt":
+            return "pt-BR"
+        if base in available:
+            return base
+    return "en"

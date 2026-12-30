@@ -22,6 +22,10 @@
 
 ![24 小时制翻页时钟，秒数显示在右下角](docs/screenshots/clock.png)
 
+## 切换语言
+
+点击右上角 **版本号 → 语言 / Language**，可选择简体中文、繁体中文、英语、日语、韩语、西班牙语、法语、德语、巴西葡萄牙语或俄语。应用会记住选择。默认跟随系统，未匹配时使用英语。
+
 ## 安装
 
 在仓库的 **Releases** 页面下载对应的安装包。每次发布附带 `SHA256SUMS` 校验文件。以上截图来自 Linux 版。
@@ -52,7 +56,7 @@ sudo apt install ./deskmate_1.0.0_amd64.deb
 ```sh
 sudo apt install golang-go python3-gi python3-cairo python3-pil gir1.2-gtk-4.0 pkexec systemd
 go test ./...
-python3 -B -m unittest test_scenes.py
+python3 -B -m unittest discover
 go build -o deskmate .
 ./install.sh
 ```
@@ -61,6 +65,6 @@ go build -o deskmate .
 
 ## 数据和素材
 
-Linux 版将上次使用的城市和页面保存在 `~/.config/deskmate/widget.json`。天气查询会向 [Open-Meteo](https://open-meteo.com/) 发送城市名称和匹配到的坐标，默认城市为上海。时钟和鱼缸可以离线使用。摄影素材详见[图片来源与许可链接](assets/README.md)。
+Linux 版将上次使用的城市、页面和语言偏好保存在 `~/.config/deskmate/widget.json`。天气查询会向 [Open-Meteo](https://open-meteo.com/) 发送城市名称和匹配到的坐标，默认城市为上海。时钟和鱼缸可以离线使用。摄影素材详见[图片来源与许可链接](assets/README.md)。
 
 **搜索关键词**　桌面组件、双屏亮度调节、副屏电源开关、华硕灵耀双屏、ZenBook Duo、ScreenPad、外接显示器、DDC/CI、Linux 背光、GNOME Wayland、GTK4、Go、翻页时钟、动态天气、桌面鱼缸、雪球虾。
