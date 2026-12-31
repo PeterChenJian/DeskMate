@@ -34,6 +34,8 @@ type renderer struct {
 	outlines                map[string]contour
 	fonts                   []*txt.GoTextFaceSource
 	cjkLoaded               bool
+	cjkIndex                int
+	density                 int
 	chrome                  *e.Image
 	cacheKey                string
 	revision                int
@@ -64,7 +66,6 @@ func (g *renderer) initGraphics() error {
 		return err
 	}
 	g.pictures = map[string]*e.Image{}
-	g.panel = e.NewImage(672, 331)
 
 	font, err := txt.NewGoTextFaceSource(bytes.NewReader(gobold.TTF))
 	if err != nil {
@@ -76,8 +77,23 @@ func (g *renderer) initGraphics() error {
 		}
 	}
 	g.fonts = append(g.fonts, font)
-	g.chrome = e.NewImage(1110, 419)
+
 	return nil
+}
+
+var bundledCJK string
+
+func cjkFace(locale string) int {
+	switch locale {
+	case "ja":
+		return 0
+	case "ko":
+		return 1
+	case "zh-TW":
+		return 3
+	default:
+		return 2
+	}
 }
 
 // Limit collection parsing to the desired face. Loading every CJK face at
@@ -87,6 +103,9 @@ func (g *renderer) loadCJK() {
 		return
 	}
 	g.cjkLoaded = true
+	if bundledCJK != "" && g.addFont([]byte(bundledCJK), g.cjkIndex) {
+		return
+	}
 	paths := []string{"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/AppleSDGothicNeo.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"}
 	if runtime.GOOS == "windows" {
 		paths = nil
@@ -94,21 +113,30 @@ func (g *renderer) loadCJK() {
 			paths = append(paths, filepath.Join(os.Getenv("WINDIR"), "Fonts", f))
 		}
 	}
+
 	for _, path := range paths {
 		if raw, err := os.ReadFile(path); err == nil {
-			if len(raw) >= 24 && string(raw[:4]) == "ttcf" {
-				index := 0
-				if strings.Contains(path, "Noto") && binary.BigEndian.Uint32(raw[8:]) >= 3 {
-					index = 2
-				}
-				binary.BigEndian.PutUint32(raw[8:], 1)
-				copy(raw[12:16], raw[12+4*index:16+4*index])
+			index := 0
+			if strings.Contains(path, "Noto") {
+				index = 2
 			}
-			if fs, err := txt.NewGoTextFaceSourcesFromCollection(bytes.NewReader(raw)); err == nil && len(fs) > 0 {
-				g.fonts = append(g.fonts, fs[0])
-			}
+			g.addFont(raw, index)
 		}
 	}
+}
+func (g *renderer) addFont(raw []byte, index int) bool {
+	if len(raw) >= 24 && string(raw[:4]) == "ttcf" {
+		if index < 0 || index >= int(binary.BigEndian.Uint32(raw[8:])) || index >= (len(raw)-12)/4 {
+			return false
+		}
+		binary.BigEndian.PutUint32(raw[8:], 1)
+		copy(raw[12:16], raw[12+4*index:16+4*index])
+	}
+	if fs, err := txt.NewGoTextFaceSourcesFromCollection(bytes.NewReader(raw)); err == nil && len(fs) > 0 {
+		g.fonts = append(g.fonts, fs[0])
+		return true
+	}
+	return false
 }
 func (g *renderer) pic(name string) *e.Image {
 	if i := g.pictures[name]; i != nil {
@@ -187,12 +215,6 @@ func (g *renderer) label(dst *e.Image, s string, x, y, size, limit float64, c in
 		return
 	}
 	g.textAt(dst, s, x, y, size, limit, c, txt.AlignCenter)
-}
-func (g *renderer) left(dst *e.Image, s string, x, y, size, limit float64, c int) {
-	g.textAt(dst, s, x, y, size, limit, c, txt.AlignStart)
-}
-func (g *renderer) right(dst *e.Image, s string, x, y, size, limit float64, c int) {
-	g.textAt(dst, s, x, y, size, limit, c, txt.AlignEnd)
 }
 func (g *renderer) textAt(dst *e.Image, s string, x, y, size, limit float64, c int, align txt.Align) {
 	face := g.faceFor(s, size)
@@ -306,8 +328,9 @@ func (g *widget) DrawFinalScreen(screen e.FinalScreen, offscreen *e.Image, geo e
 		return
 	}
 	var op e.DrawImageOptions
-	op.GeoM.Scale(.5, .5)
-	op.GeoM.Translate(21, 68)
+	k := float64(g.density)
+	op.GeoM.Scale(.5*k, .5*k)
+	op.GeoM.Translate(21*k, 68*k)
 	op.GeoM.Concat(geo)
 	op.Filter = e.FilterLinear
 	screen.DrawImage(g.dial, &op)
@@ -318,32 +341,43 @@ func (g *widget) Draw(dst *e.Image) {
 		g.drawView(dst)
 		return
 	}
+	ui := g.canvas(dst)
+	k := int(ui.scale)
+	if g.chrome == nil || g.chrome.Bounds().Size() != dst.Bounds().Size() {
+		if g.chrome != nil {
+			g.chrome.Deallocate()
+			g.panel.Deallocate()
+		}
+		g.chrome = e.NewImage(1110*k, 419*k)
+		g.panel = e.NewImage(672*k, 331*k)
+		g.cacheKey = ""
+	}
 	key := fmt.Sprint(g.Page, g.locale, g.drag, g.menu, g.pressed, g.action(), g.value, g.revision, g.busy, g.Saver.Enabled)
 	if key != g.cacheKey {
 		g.chrome.Clear()
-		g.drawChrome(g.chrome)
+		g.drawChrome(g.canvas(g.chrome))
 		g.cacheKey = key
 	}
 	dst.DrawImage(g.chrome, nil)
 	if g.Page == "clock" {
-		round(dst, 21, 68, 672, 331, 18, 0x000000)
+		ui.round(21, 68, 672, 331, 18, 0x000000)
 		g.clock()
 		if g.menu != "" {
-			blit(dst, g.dial, 21, 68, 672, 331, 1)
+			ui.blit(g.dial, 21, 68, 672, 331, 1)
 		}
 	} else {
 		g.scene(dst)
 	}
 	if g.menu == "saver" {
-		g.drawSaverSettings(dst)
+		g.drawSaverSettings(ui)
 	} else if g.menu == "language" {
-		g.languageMenu(dst)
+		g.languageMenu(ui)
 	} else if g.menu == "device" {
-		g.deviceMenu(dst)
+		g.deviceMenu(ui)
 	}
 	if g.menu == "" && time.Now().Before(g.errorUntil) {
-		round(dst, 715, 204, 370, 36, 12, 0x503735)
-		g.label(dst, g.t["displayError"], 900, 222, 14, 350, white)
+		ui.round(715, 204, 370, 36, 12, 0x503735)
+		ui.label(g.t["displayError"], 900, 222, 14, 350, white)
 	}
 }
 

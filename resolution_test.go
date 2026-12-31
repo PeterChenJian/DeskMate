@@ -8,8 +8,14 @@ import (
 func TestSaverScale(t *testing.T) {
 	var g widget
 	g.saver.scale = 2
-	if w, h := g.Layout(2160, 1350); w != 1110 || h != 419 {
-		t.Fatal(w, h)
+	for _, k := range []int{1, 2, 1} {
+		if w, h := g.widgetLayout(float64(k)); w != 1110*k || h != 419*k {
+			t.Fatal(w, h)
+		}
+		g.x, g.y = g.widgetPoint(600*k, 35*k)
+		if g.action() != "tank" {
+			t.Fatalf("missed aquarium tab at %dx", k)
+		}
 	}
 	g.saver.child = true
 	for _, tc := range []struct {

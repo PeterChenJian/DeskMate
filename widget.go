@@ -94,6 +94,14 @@ func (g *widget) language(code string) {
 		g.locale = code
 	}
 	g.t = g.dict[g.locale]
+	if index := cjkFace(g.locale); bundledCJK != "" && g.cjkIndex != index {
+		g.cjkIndex = index
+		g.cjkLoaded = false
+		if len(g.fonts) > 1 {
+			clear(g.fonts[1:])
+			g.fonts = g.fonts[:1]
+		}
+	}
 	e.SetWindowTitle(g.t["app"] + " · v2")
 }
 func (g *widget) save() {
@@ -164,7 +172,25 @@ func (g *widget) Layout(w, h int) (int, int) {
 		s := max(1, g.saver.scale)
 		return max(1, int(float64(w)*s+.5)), max(1, int(float64(h)*s+.5))
 	}
-	return 1110, 419
+	scale := 1.0
+	if runtime.GOOS == "darwin" {
+		if monitor := e.Monitor(); monitor != nil {
+			scale = monitor.DeviceScaleFactor()
+		}
+	}
+	return g.widgetLayout(scale)
+}
+
+func (g *widget) widgetLayout(scale float64) (int, int) {
+	g.density = 1
+	if scale >= 1.5 {
+		g.density = 2
+	}
+	return 1110 * g.density, 419 * g.density
+}
+func (g *widget) widgetPoint(x, y int) (int, int) {
+	k := max(1, g.density)
+	return x / k, y / k
 }
 func (g *widget) request(key, arg string) {
 	if g.busy {
@@ -307,7 +333,7 @@ func (g *widget) click() error {
 }
 func (g *widget) edit() {
 	f := &g.input
-	handled, err := f.HandleInput(50, 121)
+	handled, err := f.HandleInput(50*g.density, 121*g.density)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		f.Blur()
@@ -376,7 +402,7 @@ func (g *widget) Update() error {
 			return err
 		}
 	} else if !g.pollSaver(now) {
-		g.x, g.y = e.CursorPosition()
+		g.x, g.y = g.widgetPoint(e.CursorPosition())
 		if g.menu == "device" {
 			g.deviceScroll()
 		}

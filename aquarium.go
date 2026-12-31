@@ -165,7 +165,7 @@ type tankView struct {
 }
 
 func (g *tankView) sprite(name string) *e.Image {
-	if g.saver.child && name != "clownfish" && name != "tang" {
+	if (g.saver.child || g.scale > 1) && name != "clownfish" && name != "tang" {
 		name = "hd/" + name
 	}
 	return g.pic(name + ".png")
@@ -244,7 +244,7 @@ func (widget *widget) aquarium(p *e.Image, t float64) {
 // Interpolate refraction and moving shafts of light over a sparse mesh.
 func (g *tankView) bed(t float64) {
 	name := "aquarium.jpg"
-	if g.saver.child {
+	if g.saver.child || g.scale > 1 {
 		name = "hd/" + name
 	}
 	img := g.pic(name)

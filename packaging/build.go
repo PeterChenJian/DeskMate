@@ -126,6 +126,7 @@ func dmg(tmp string) {
 	res := contents + "/Resources"
 	write(contents+"/MacOS/DeskMate", universal(tmp), 0755)
 	licenses(res)
+	write(res+"/Noto-OFL.txt", read("fonts/OFL.txt"), 0644)
 	data := read("icon.png")
 	icon := make([]byte, 16)
 	copy(icon, "icns")
@@ -154,7 +155,7 @@ func dmg(tmp string) {
 	} else {
 		disk := tmp + "/desk.hfs"
 		write(disk, nil, 0644)
-		check(os.Truncate(disk, 160<<20))
+		check(os.Truncate(disk, 200<<20))
 		run("mkfs.hfsplus", "-v", "DeskMate", disk)
 		run("hfsplus", disk, "addall", folder)
 		run("hfsplus", disk, "chmod", "755", "/DeskMate.app/Contents/MacOS/DeskMate")

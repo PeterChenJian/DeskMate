@@ -52,6 +52,7 @@ func daylight(local time.Time, rise, set string, day bool) string {
 }
 func (g *widget) scene(dst *e.Image) {
 	t := g.lastTick.Sub(g.started).Seconds()
+	ui := g.canvas(dst)
 	target := dst
 	if !g.saver.child {
 		target = g.panel
@@ -63,15 +64,15 @@ func (g *widget) scene(dst *e.Image) {
 		}
 		var opt e.DrawRectShaderOptions
 		opt.Images[0] = target
-		opt.GeoM.Translate(21, 68)
-		dst.DrawRectShader(672, 331, g.shader, &opt)
+		opt.GeoM.Translate(21*ui.scale, 68*ui.scale)
+		dst.DrawRectShader(target.Bounds().Dx(), target.Bounds().Dy(), g.shader, &opt)
 	}
 	if g.Page == "tank" {
 		g.aquarium(target, t)
 		finish()
 		if !g.saver.child {
-			round(dst, 32, 78, 115, 34, 14, 0x102e43)
-			g.label(dst, "+ "+g.t["feed"], 89, 95, 15, 104, white)
+			ui.round(32, 78, 115, 34, 14, 0x102e43)
+			ui.label("+ "+g.t["feed"], 89, 95, 15, 104, white)
 		}
 		return
 	}
@@ -126,24 +127,24 @@ func (g *widget) scene(dst *e.Image) {
 		g.weatherCaption(dst, c, ok, kind, phase, local)
 		return
 	}
-	round(dst, 44, 88, 215, 38, 12, 0x23304b)
-	round(dst, 264, 88, 145, 38, 12, 0x23304b)
+	ui.round(44, 88, 215, 38, 12, 0x23304b)
+	ui.round(264, 88, 145, 38, 12, 0x23304b)
 	city := g.input.TextForRendering()
 	if g.input.IsFocused() {
 		a, b := g.input.Selection()
 		if a != b {
-			round(dst, 49, 92, 205, 30, 9, 0x584c88)
+			ui.round(49, 92, 205, 30, 9, 0x584c88)
 		} else if a <= len(city) {
 			city = city[:a] + "|" + city[a:]
 		}
 	}
-	g.label(dst, city, 151, 107, 16, 197, white)
-	g.label(dst, g.t["search"], 336, 107, 16, 134, white)
+	ui.label(city, 151, 107, 16, 197, white)
+	ui.label(g.t["search"], 336, 107, 16, 134, white)
 	source := "Open-Meteo"
 	if ok && !g.failed {
-		g.label(dst, fmt.Sprintf("%.0f°C", *c.Temperature), 149, 222, 75, 204, white)
-		g.label(dst, g.t[kind], 348, 224, 22, 187, white)
-		g.label(dst, fmt.Sprintf("%s %d%%    %s %.0f km/h", g.t["humidity"], c.Humidity, g.t["wind"], c.Wind), 243, 335, 19, 390, white)
+		ui.label(fmt.Sprintf("%.0f°C", *c.Temperature), 149, 222, 75, 204, white)
+		ui.label(g.t[kind], 348, 224, 22, 187, white)
+		ui.label(fmt.Sprintf("%s %d%%    %s %.0f km/h", g.t["humidity"], c.Humidity, g.t["wind"], c.Wind), 243, 335, 19, 390, white)
 		source = fmt.Sprintf("%s  ·  %s %s  ·  %s  ·  Open-Meteo", g.weather["city"], g.t["local"], local.Format("15:04"), g.t[phase])
 	}
 	if g.loading {
@@ -151,7 +152,7 @@ func (g *widget) scene(dst *e.Image) {
 	} else if g.failed {
 		source = g.t["failed"]
 	}
-	g.label(dst, source, 243, 367, 14, 390, white)
+	ui.label(source, 243, 367, 14, 390, white)
 }
 
 // Two independently drifting banks of vapor also move in clear weather.
@@ -260,7 +261,7 @@ func (g *widget) skyMotion(dst *e.Image, kind string, t, w, h, wind float64, l i
 
 // Decode large JPEGs away from the render thread. Keep the small embedded copy visible until the upload is ready.
 func (g *widget) skyPhoto(name string) *e.Image {
-	if !g.saver.child {
+	if !g.saver.child && g.density < 2 {
 		return g.pic(name)
 	}
 	if g.skies == nil {

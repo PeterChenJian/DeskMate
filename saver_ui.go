@@ -38,23 +38,23 @@ func (g *widget) saverClick() {
 	g.save()
 }
 
-func (g *widget) drawSaverSettings(dst *e.Image) {
-	vector.FillRect(dst, 0, 0, 1110, 419, color.NRGBA{0, 0, 0, 153}, false)
-	round(dst, 238, 14, 634, 390, 22, 0x22232d)
+func (g *widget) drawSaverSettings(ui canvas) {
+	vector.FillRect(ui.dst, 0, 0, float32(ui.dst.Bounds().Dx()), float32(ui.dst.Bounds().Dy()), color.NRGBA{0, 0, 0, 153}, false)
+	ui.round(238, 14, 634, 390, 22, 0x22232d)
 	toggle := func(y float64, on bool) {
 		c, x := 0x515362, 805.
 		if on {
 			c = 0x9074ef
 			x = 831
 		}
-		round(dst, 792, float32(y)-13, 52, 26, 13, c)
-		dot(dst, x, y, 10, white)
+		ui.round(792, float32(y)-13, 52, 26, 13, c)
+		ui.dot(x, y, 10, white)
 	}
-	g.label(dst, g.t["saver"], 481, 48, 21, 332, white)
-	g.label(dst, g.t["automatic"], 725, 48, 14, 119, muted)
+	ui.label(g.t["saver"], 481, 48, 21, 332, white)
+	ui.label(g.t["automatic"], 725, 48, 14, 119, muted)
 	toggle(48, g.Saver.Enabled)
 	row := func(y int, title string, options []string, selected string) {
-		g.label(dst, g.t[title], 554, float64(y-17), 14, 568, muted)
+		ui.label(g.t[title], 554, float64(y-17), 14, 568, muted)
 		w := 588 / len(options)
 		for i, key := range options {
 			x := 260 + i*w
@@ -64,12 +64,12 @@ func (g *widget) drawSaverSettings(dst *e.Image) {
 			} else if g.inside(x, y, w, 34) {
 				bg = 0x49495d
 			}
-			round(dst, float32(x+2), float32(y), float32(w-4), 34, 11, bg)
+			ui.round(float32(x+2), float32(y), float32(w-4), 34, 11, bg)
 			text := g.t[key]
 			if text == "" {
 				text = key
 			}
-			g.label(dst, text, float64(x+w/2), float64(y+17), 15, float64(w-14), fg)
+			ui.label(text, float64(x+w/2), float64(y+17), 15, float64(w-14), fg)
 		}
 	}
 	var minutes []string
@@ -79,7 +79,7 @@ func (g *widget) drawSaverSettings(dst *e.Image) {
 	row(105, "delay", minutes, fmt.Sprint(g.Saver.Minutes))
 	row(173, "scene", scenes, g.Saver.Scene)
 	row(241, "screen", targets, g.Saver.Target)
-	g.label(dst, g.t["drift"], 528, 304, 15, 497, white)
+	ui.label(g.t["drift"], 528, 304, 15, 497, white)
 	toggle(304, g.Saver.Drift)
 	hint := g.t["dismiss"]
 	c := muted
@@ -94,11 +94,11 @@ func (g *widget) drawSaverSettings(dst *e.Image) {
 		hint = g.t["noIdle"]
 		c = 0xffb388
 	}
-	g.label(dst, hint, 555, 332, 13, 572, c)
-	round(dst, 260, 348, 280, 39, 13, 0x413858)
-	round(dst, 564, 348, 284, 39, 13, purple)
-	g.label(dst, g.t["preview"], 400, 367, 16, 263, purple)
-	g.label(dst, g.t["done"], 706, 367, 16, 267, 0x211c39)
+	ui.label(hint, 555, 332, 13, 572, c)
+	ui.round(260, 348, 280, 39, 13, 0x413858)
+	ui.round(564, 348, 284, 39, 13, purple)
+	ui.label(g.t["preview"], 400, 367, 16, 263, purple)
+	ui.label(g.t["done"], 706, 367, 16, 267, 0x211c39)
 }
 
 func clockRect(w, h, elapsed float64, drift bool) (x, y, width, height float64) {

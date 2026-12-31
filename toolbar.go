@@ -19,8 +19,8 @@ type button struct {
 }
 
 func (b button) contains(g *widget) bool { return g.inside(b.x, b.y, b.w, b.h) }
-func (b button) fill(dst *e.Image, r float32, c int) {
-	round(dst, float32(b.x), float32(b.y), float32(b.w), float32(b.h), r, c)
+func (b button) fill(ui canvas, r float32, c int) {
+	ui.round(float32(b.x), float32(b.y), float32(b.w), float32(b.h), r, c)
 }
 
 var toolbar = []button{
@@ -92,12 +92,14 @@ func (g *widget) action() string {
 	return ""
 }
 
-func glyph(dst *e.Image, id string, x, y float64, c int) {
+func glyph(ui canvas, id string, x, y float64, c int) {
 	stroke := func(a, b, d, f float64) {
-		vector.StrokeLine(dst, float32(x+a), float32(y+b), float32(x+d), float32(y+f), 1.75, rgb(c), true)
+		k := float32(ui.scale)
+		vector.StrokeLine(ui.dst, float32(x+a)*k, float32(y+b)*k, float32(x+d)*k, float32(y+f)*k, 1.75*k, rgb(c), true)
 	}
 	circle := func(a, b, r float64) {
-		vector.StrokeCircle(dst, float32(x+a), float32(y+b), float32(r), 1.65, rgb(c), true)
+		k := float32(ui.scale)
+		vector.StrokeCircle(ui.dst, float32(x+a)*k, float32(y+b)*k, float32(r)*k, 1.65*k, rgb(c), true)
 	}
 	switch id {
 	case "clock":
@@ -110,10 +112,10 @@ func glyph(dst *e.Image, id string, x, y float64, c int) {
 			a := float64(i)*math.Pi/4 + math.Pi
 			stroke(-3+6*math.Cos(a), -3+6*math.Sin(a), -3+8*math.Cos(a), -3+8*math.Sin(a))
 		}
-		dot(dst, x+3, y+3, 6, c)
-		dot(dst, x-2, y+5, 4, c)
-		dot(dst, x+8, y+5, 4, c)
-		line(dst, -2+x, y+6, x+8, y+6, 5, c)
+		ui.dot(x+3, y+3, 6, c)
+		ui.dot(x-2, y+5, 4, c)
+		ui.dot(x+8, y+5, 4, c)
+		ui.line(-2+x, y+6, x+8, y+6, 5, c)
 	case "tank":
 		for i := -6; i < 7; i++ {
 			u := float64(i)
@@ -125,7 +127,7 @@ func glyph(dst *e.Image, id string, x, y float64, c int) {
 		stroke(-4, 0, -9, -5)
 		stroke(-4, 0, -9, 5)
 		stroke(-9, -5, -9, 5)
-		dot(dst, x+5, y-1, 1.15, c)
+		ui.dot(x+5, y-1, 1.15, c)
 	case "language":
 		circle(0, 0, 8)
 		stroke(-8, 0, 8, 0)
@@ -148,7 +150,7 @@ func glyph(dst *e.Image, id string, x, y float64, c int) {
 		if id == "saver" {
 			stroke(-5, 2, -2, -1)
 			stroke(-2, -1, 1, 2)
-			dot(dst, x+4, y-2, 1.3, c)
+			ui.dot(x+4, y-2, 1.3, c)
 		}
 	case "minimize", "-":
 		stroke(-6, 0, 6, 0)
@@ -164,54 +166,54 @@ func glyph(dst *e.Image, id string, x, y float64, c int) {
 	}
 }
 
-func (g *widget) drawChrome(dst *e.Image) {
-	round(dst, 0, 0, 1110, 419, 25, 0x414451)
-	round(dst, 1, 1, 1108, 417, 24, 0x13151e)
-	blit(dst, g.brand, 21, 17, 36, 36, 1)
-	g.left(dst, g.t["app"], 65, 35, 17, 98, white)
+func (g *widget) drawChrome(ui canvas) {
+	ui.round(0, 0, 1110, 419, 25, 0x414451)
+	ui.round(1, 1, 1108, 417, 24, 0x13151e)
+	ui.blit(g.brand, 21, 17, 36, 36, 1)
+	ui.left(g.t["app"], 65, 35, 17, 98, white)
 	for i := range 6 {
-		dot(dst, 176+float64(i%2)*6, 29+float64(i/2)*6, 1.3, 0x747889)
+		ui.dot(176+float64(i%2)*6, 29+float64(i/2)*6, 1.3, 0x747889)
 	}
 	hover := g.action()
-	round(dst, 713, 15, 153, 40, 12, 0x262b3a)
-	line(dst, 821, 23, 821, 47, 1, 0x464959)
+	ui.round(713, 15, 153, 40, 12, 0x262b3a)
+	ui.line(821, 23, 821, 47, 1, 0x464959)
 	for _, b := range toolbar {
 		c := muted
 		active := g.Page == b.id || g.menu == b.id
 		if g.pressed == b.id && hover == b.id {
-			b.fill(dst, 12, 0x514873)
+			b.fill(ui, 12, 0x514873)
 			c = white
 		} else if active {
-			b.fill(dst, 12, 0xbfb5ff)
+			b.fill(ui, 12, 0xbfb5ff)
 			c = 0x201c39
 		} else if hover == b.id {
 			bg := 0x34394b
 			if b.id == "close" {
 				bg = 0xb43d54
 			}
-			b.fill(dst, 12, bg)
+			b.fill(ui, 12, bg)
 			c = white
 		} else if b.id == "language" {
-			b.fill(dst, 12, 0x262b3a)
+			b.fill(ui, 12, 0x262b3a)
 		} else if b.id == "preview" {
 			c = purple
 		}
 		cx := float64(b.x + b.w/2)
 		if b.id == "close" || b.id == "minimize" || b.id == "preview" {
-			glyph(dst, b.id, cx, 35, c)
+			glyph(ui, b.id, cx, 35, c)
 			continue
 		}
 		width, _ := txt.Measure(g.t[b.id], g.faceFor(g.t[b.id], 15), 0)
-		glyph(dst, b.id, cx-min(width, float64(b.w-48))/2-5, 35, c)
-		g.label(dst, g.t[b.id], cx+12, 35, 15, float64(b.w-48), c)
+		glyph(ui, b.id, cx-min(width, float64(b.w-48))/2-5, 35, c)
+		ui.label(g.t[b.id], cx+12, 35, 15, float64(b.w-48), c)
 		if b.id == "saver" && g.Saver.Enabled {
-			dot(dst, float64(b.x+b.w-8), 23, 3, 0x68dfbb)
+			ui.dot(float64(b.x+b.w-8), 23, 3, 0x68dfbb)
 		}
 	}
-	g.controls(dst)
+	g.controls(ui)
 }
 
-func (g *widget) controls(dst *e.Image) {
+func (g *widget) controls(ui canvas) {
 	hover := g.action()
 	for i, k := range displayKeys {
 		y := float64(68 + 172*i)
@@ -219,12 +221,12 @@ func (g *widget) controls(dst *e.Image) {
 		if i == 1 {
 			accent, bg = 0x72ddcc, 0x233f43
 		}
-		round(dst, 713, float32(y), 376, 159, 18, 0x222531)
+		ui.round(713, float32(y), 376, 159, 18, 0x222531)
 		if hover == "device" && i == 1 {
-			deviceButton.fill(dst, 10, 0x323745)
+			deviceButton.fill(ui, 10, 0x323745)
 		}
-		round(dst, 733, float32(y+17), 40, 40, 12, bg)
-		glyph(dst, k, 753, y+36, accent)
+		ui.round(733, float32(y+17), 40, 40, 12, bg)
+		glyph(ui, k, 753, y+36, accent)
 		title := g.t[k]
 		name, _ := g.devices[k+"_name"].(string)
 		if name == "" {
@@ -238,13 +240,13 @@ func (g *widget) controls(dst *e.Image) {
 		for h, key := range map[string]string{"I²C 权限不足": "denied", "缺少 i2c-dev": "module", "无 DDC 接口": "noBus", "检查 DDC/CI": "checkDDC", "需安装 ddcutil": "installDDC"} {
 			name = strings.ReplaceAll(name, h, g.t[key])
 		}
-		g.left(dst, title, 786, y+26, 16, 150, white)
-		g.left(dst, name, 786, y+49, 13, 157, muted)
+		ui.left(title, 786, y+26, 16, 150, white)
+		ui.left(name, 786, y+49, 13, 157, muted)
 		if i == 1 && g.selectable() {
-			glyph(dst, "down", 954, y+36, accent)
+			glyph(ui, "down", 954, y+36, accent)
 		}
 		if i == 0 && runtime.GOOS == "darwin" {
-			g.label(dst, g.t["displays"], 1012, y+36, 14, 114, purple)
+			ui.label(g.t["displays"], 1012, y+36, 14, 114, purple)
 		}
 		n, ok := g.devices[k].(int)
 		if g.drag == k {
@@ -267,18 +269,18 @@ func (g *widget) controls(dst *e.Image) {
 					track = 0x8870c9
 				}
 				if hover == "power" {
-					powerButton.fill(dst, 13, 0x383e50)
+					powerButton.fill(ui, 13, 0x383e50)
 				}
-				round(dst, 1015, float32(y+22), 54, 28, 14, track)
-				dot(dst, at, y+36, 11, white)
+				ui.round(1015, float32(y+22), 54, 28, 14, track)
+				ui.dot(at, y+36, 11, white)
 			}
 		}
-		line(dst, 733, y+70, 1069, y+70, 1, 0x353948)
-		g.left(dst, g.t["brightness"], 733, y+87, 13, 175, muted)
+		ui.line(733, y+70, 1069, y+70, 1, 0x353948)
+		ui.left(g.t["brightness"], 733, y+87, 13, 175, muted)
 		if !ok {
 			accent = 0x85899b
 		}
-		g.right(dst, value, 1069, y+87, 15, 152, accent)
+		ui.right(value, 1069, y+87, 15, 152, accent)
 		buttons := brightnessButtons(i)
 		cy := y + 118
 		for _, j := range []int{0, 2} {
@@ -289,23 +291,23 @@ func (g *widget) controls(dst *e.Image) {
 			} else if hover == b.id {
 				shade, ink = bg, accent
 			}
-			b.fill(dst, 10, shade)
-			glyph(dst, b.id[len(k):], float64(b.x+17), cy, ink)
+			b.fill(ui, 10, shade)
+			glyph(ui, b.id[len(k):], float64(b.x+17), cy, ink)
 		}
-		round(dst, 781, float32(cy-3), 240, 6, 3, 0x414555)
+		ui.round(781, float32(cy-3), 240, 6, 3, 0x414555)
 		if ok {
 			x := 781 + 240*float64(max(0, n-1))/99
-			line(dst, 781, cy, x, cy, 6, accent)
-			dot(dst, x, cy, 9, accent)
-			dot(dst, x, cy, 6, white)
+			ui.line(781, cy, x, cy, 6, accent)
+			ui.dot(x, cy, 9, accent)
+			ui.dot(x, cy, 6, white)
 		}
 	}
 }
 
-func (g *widget) languageMenu(dst *e.Image) {
-	round(dst, 713, 68, 376, 331, 18, 0x252936)
-	g.left(dst, g.t["language"], 733, 93, 17, 193, white)
-	g.right(dst, "DeskMate  v"+version, 1069, 93, 13, 143, purple)
+func (g *widget) languageMenu(ui canvas) {
+	ui.round(713, 68, 376, 331, 18, 0x252936)
+	ui.left(g.t["language"], 733, 93, 17, 193, white)
+	ui.right("DeskMate  v"+version, 1069, 93, 13, 143, purple)
 	for i, k := range codes {
 		b := languageButton(i)
 		bg, fg := 0x313543, white
@@ -314,28 +316,28 @@ func (g *widget) languageMenu(dst *e.Image) {
 		} else if b.contains(g) {
 			bg = 0x44495c
 		}
-		b.fill(dst, 9, bg)
+		b.fill(ui, 9, bg)
 		s := g.t["auto"]
 		if i > 0 {
 			s = g.dict[k]["native"]
 		}
-		g.label(dst, s, float64(b.x+b.w/2), float64(b.y+16), 14, float64(b.w-16), fg)
+		ui.label(s, float64(b.x+b.w/2), float64(b.y+16), 14, float64(b.w-16), fg)
 	}
 	stamp := updated
 	if d, err := time.Parse(time.RFC3339, updated); err == nil {
 		stamp = d.Local().Format("2006-01-02 15:04")
 	}
-	g.label(dst, g.t["updated"]+"   "+stamp, 901, 366, 13, 333, muted)
+	ui.label(g.t["updated"]+"   "+stamp, 901, 366, 13, 333, muted)
 }
 
 func deviceRow(i int) button { return button{"deviceRow", 731, 120 + 42*i, 340, 36} }
-func (g *widget) deviceMenu(dst *e.Image) {
-	round(dst, 713, 68, 376, 331, 18, 0x252936)
-	g.left(dst, g.t["select"], 733, 94, 17, 284, white)
-	glyph(dst, "close", 1055, 94, muted)
+func (g *widget) deviceMenu(ui canvas) {
+	ui.round(713, 68, 376, 331, 18, 0x252936)
+	ui.left(g.t["select"], 733, 94, 17, 284, white)
+	glyph(ui, "close", 1055, 94, muted)
 	if n := len(g.choices()); n > 6 {
-		round(dst, 1076, 120, 4, 246, 2, 0x44495c)
-		round(dst, 1076, 120+float32(246*g.deviceOffset/n), 4, float32(246*6/n), 2, purple)
+		ui.round(1076, 120, 4, 246, 2, 0x44495c)
+		ui.round(1076, 120+float32(246*g.deviceOffset/n), 4, float32(246*6/n), 2, purple)
 	}
 	for i, d := range g.choices() {
 		row := i - g.deviceOffset
@@ -349,8 +351,8 @@ func (g *widget) deviceMenu(dst *e.Image) {
 		} else if b.contains(g) {
 			c = 0x474b60
 		}
-		b.fill(dst, 9, c)
-		g.label(dst, d.Name, 901, float64(b.y+18), 14, 316, fg)
+		b.fill(ui, 9, c)
+		ui.label(d.Name, 901, float64(b.y+18), 14, 316, fg)
 	}
 }
 
