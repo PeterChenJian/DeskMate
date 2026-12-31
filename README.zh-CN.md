@@ -1,8 +1,8 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.1.5.md)
+[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.1.6.md)
 
-**DeskMate v2.1.5** 支持 Windows 10/11 x64、macOS 和 Linux。使用 Go 和 Ebitengine 开发，升级后沿用 v2 设置。
+**DeskMate v2.1.6** 支持 Windows 10/11 x64、macOS 和 Linux。使用 Go 和 Ebitengine 开发，升级后沿用 v2 设置。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
@@ -50,19 +50,19 @@
 
 ![在 Linux 上模拟单屏布局，隐藏副屏控件后放大仪表](docs/screenshots/single.png)
 
-横线表示暂时读不到传感器数据。Linux 通过 hwmon 获取温度。Windows 可读取运行中的 LibreHardwareMonitor 或 OpenHardwareMonitor。两个平台都可通过 `nvidia-smi` 读取 NVIDIA 显卡温度。Apple Silicon 机型可安装 [macmon](https://github.com/vladkens/macmon) 获取温度。内存统计无需额外的温度监测工具。
+横线表示暂时读不到传感器数据。Linux 通过 hwmon 获取温度。Windows 可读取运行中的 LibreHardwareMonitor 或 OpenHardwareMonitor。两个平台都可通过 `nvidia-smi` 读取 NVIDIA 显卡温度。Apple Silicon 机型可直接使用 DMG 内置的 [macmon 0.13.0](https://github.com/vladkens/macmon/releases/tag/v0.13.0)，无需另装 Homebrew。GPU 温度缺失时，程序会单独读取 IOHID 温度传感器。Intel Mac 不使用此组件。内存统计无需额外的温度监测工具。
 
 ## 安装
 
 从测试版升级时，DEB 会替换已安装的预览包。用户级安装请运行 `./install.sh` 更新启动项。程序会沿用 v2 设置。macOS 用户安装正式版后可将旧的 DeskMate Preview 移出「应用程序」。
 
-[下载正式版及校验文件](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.5)
+[下载正式版及校验文件](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.6)
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Windows 10/11 x64 | [安装版 EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/DeskMate-2.1.5-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/DeskMate-2.1.5-windows-x64-portable.zip) | 通过 WMI 调节笔记本内屏亮度，通过 DDC/CI 控制兼容的外接屏 |
-| Linux x86-64，X11 或 XWayland | [deskmate_2.1.5_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/deskmate_2.1.5_amd64.deb) | 按硬件能力调节双屏亮度和副屏电源 |
-| macOS 13 及以上，支持 Apple Silicon 和 Intel | [DeskMate-2.1.5-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/DeskMate-2.1.5-universal.dmg) | 兼容屏幕的亮度控制和系统显示器设置入口 |
+| Windows 10/11 x64 | [安装版 EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-portable.zip) | 通过 WMI 调节笔记本内屏亮度，通过 DDC/CI 控制兼容的外接屏 |
+| Linux x86-64，X11 或 XWayland | [deskmate_2.1.6_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/deskmate_2.1.6_amd64.deb) | 按硬件能力调节双屏亮度和副屏电源 |
+| macOS 13 及以上，支持 Apple Silicon 和 Intel | [DeskMate-2.1.6-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-universal.dmg) | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
 **Windows 10/11 x64** 运行安装包可为当前用户安装，也可以解压 ZIP 后直接打开 `DeskMate.exe`。安装包和程序均未签名，SmartScreen 可能会提示风险。两者都将设置保存在 `%APPDATA%\deskmate\widget-v2.json`。使用自动屏保时请保持程序运行，Windows 锁屏和休眠设置仍然有效。
 
@@ -71,10 +71,10 @@
 **Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣」或「DeskMate」。
 
 ```sh
-sudo apt install ./deskmate_2.1.5_amd64.deb
+sudo apt install ./deskmate_2.1.6_amd64.deb
 ```
 
-**macOS** 打开磁盘映像，将 DeskMate 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。
+**macOS** 打开磁盘映像，将 DeskMate 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。M1 MacBook Air 已在测试版上验证 CPU 和 GPU 温度。拖动内屏亮度滑块时可预览，松手后程序会复核系统亮度。若设置仍无法保持，可通过「系统设置 → 显示器」调整。
 
 ## Linux 副屏设置
 

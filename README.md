@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.5.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.6.md)
 
-**DeskMate v2.1.5** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
+**DeskMate v2.1.6** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -50,7 +50,7 @@ Starting with v2.1.5, the right panel shows GPU temperature, CPU temperature and
 
 ![Single-display layout simulated on Linux](docs/screenshots/en/single.png)
 
-A dash means no sensor reading was available. Linux uses hwmon and can query NVIDIA GPUs with `nvidia-smi`. Windows reads temperatures from a running LibreHardwareMonitor or OpenHardwareMonitor and can use `nvidia-smi` for NVIDIA GPUs. On Apple Silicon, install [macmon](https://github.com/vladkens/macmon) to enable temperature readings. Memory usage is available without a temperature provider.
+A dash means no sensor reading was available. Linux uses hwmon and can query NVIDIA GPUs with `nvidia-smi`. Windows reads temperatures from a running LibreHardwareMonitor or OpenHardwareMonitor and can use `nvidia-smi` for NVIDIA GPUs. On Apple Silicon, the DMG includes [macmon 0.13.0](https://github.com/vladkens/macmon/releases/tag/v0.13.0). If the GPU reading is missing, DeskMate checks IOHID temperature sensors independently. No Homebrew installation is required. Intel Macs do not use this helper. Memory usage is available without a temperature provider.
 
 ## Install
 
@@ -60,11 +60,11 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/DeskMate-2.1.5-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/DeskMate-2.1.5-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
-| Linux x86-64, X11 or XWayland | [deskmate_2.1.5_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/deskmate_2.1.5_amd64.deb) | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.5-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.5/DeskMate-2.1.5-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
+| Linux x86-64, X11 or XWayland | [deskmate_2.1.6_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/deskmate_2.1.6_amd64.deb) | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.6-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
 
-[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.5)
+[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.6)
 
 **Windows 10/11 x64** — Run the setup EXE to install for the current user or extract the ZIP and open `DeskMate.exe`. The builds are unsigned and SmartScreen may show a warning. Both use `%APPDATA%\deskmate\widget-v2.json`. Keep DeskMate running for the idle screensaver. Windows lock and sleep settings still apply.
 
@@ -73,10 +73,10 @@ Enable DDC/CI on your external monitor. Unavailable controls stay disabled. A mo
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** in Applications.
 
 ```sh
-sudo apt install ./deskmate_2.1.5_amd64.deb
+sudo apt install ./deskmate_2.1.6_amd64.deb
 ```
 
-**macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac.
+**macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. CPU and GPU readings were confirmed on an M1 MacBook Air during testing. For built-in displays, DeskMate previews brightness while dragging and checks the system value after release. If the setting does not hold, use System Settings → Displays.
 
 ## Set up a second display on Linux
 

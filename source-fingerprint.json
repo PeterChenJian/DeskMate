@@ -1,11 +1,11 @@
 {
   "workId": "861434-CD2145-688C7D",
-  "version": "2.1.5",
-  "sourceSha256": "b8456c35acc6346c6e3516e737bdcb9cfc8f8a492045ea555406b22f1726963d",
+  "version": "2.1.6",
+  "sourceSha256": "e9e8063460a922712555f0d4372e21ae3dfb111ebe207f19eb5ce11775165449",
   "files": [
     {
       "path": "VERSION",
-      "sha256": "e533f272c7ca6274814c1d5858bef6186bd7b6ac3e8e0f676ba1a087e5d08a0f"
+      "sha256": "19a00f85e6f2a32901ace7a70ceb9eb39d15a1f9ecee68ad0ea62b46f7e3460c"
     },
     {
       "path": "about.go",
@@ -56,6 +56,10 @@
       "sha256": "9f52129e0f92985acf5e8fe547ae8757642c973afe7a438821bb944f895f0ca3"
     },
     {
+      "path": "hid_darwin.go",
+      "sha256": "e1c9e6a7f0521312058a5ac942367050e9297740ff95ffb79154239c0b842604"
+    },
+    {
       "path": "idle_darwin.go",
       "sha256": "c87408bb809e6bc24ce45709d9ce9b08595924167ae05ba6c137778cc5e9c385"
     },
@@ -80,6 +84,10 @@
       "sha256": "32cd6f8d4afe74439a9b9c620b2a3d5f6fc5aaab2811e3be4b28e1b672e04706"
     },
     {
+      "path": "macmon.go",
+      "sha256": "5264b4fc006c1f9c62abb2534a1fad2cb48b4f5774109513652c14373e437ad5"
+    },
+    {
       "path": "main.go",
       "sha256": "d61c8c281b3cc2dc1a5da81d5ceb967b0ecb0e11f12fa0108183f0496550dd2e"
     },
@@ -89,7 +97,7 @@
     },
     {
       "path": "metrics_darwin.go",
-      "sha256": "fa8abc37accd71362d2a13966654782fe3405adaa9dd8ba9319ffb715fffc6da"
+      "sha256": "1c633351a607dfd0615557ecd8208b7bb860d83cd97edc30f372bfe74cc0ad89"
     },
     {
       "path": "metrics_linux.go",
@@ -105,11 +113,15 @@
     },
     {
       "path": "monitors_darwin.go",
-      "sha256": "2964858ce7a5d978e231c05f1312454af843fa9bfccb98132030fd5494b1d18b"
+      "sha256": "96c18d31dd65dd457d5aea348a3e242a74c471b1d06fa404f7938f3ff07e9cb3"
     },
     {
       "path": "monitors_windows.go",
       "sha256": "bd41d836586a52306930f903197c1632ea647bf63333f14d6bc20281370a9a87"
+    },
+    {
+      "path": "panel_brightness.go",
+      "sha256": "281f3db69112350649fbe1b098b9f5297ab87c73e9f887240616679e1dbba874"
     },
     {
       "path": "render.go",
@@ -149,7 +161,7 @@
     },
     {
       "path": "widget.go",
-      "sha256": "33ad3fc252a0caaa25b62a3eb180f1871a1c9c9c42237b7d2325e6ebe5f1d081"
+      "sha256": "96263e1d9e700468e23a6d7b6b6eac97f71e5b43af5940c953cbb5c0e29e36cb"
     }
   ]
 }

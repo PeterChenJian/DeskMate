@@ -131,6 +131,12 @@ func dmg(tmp string) {
 	res := contents + "/Resources"
 	write(contents+"/MacOS/DeskMate", universal(tmp), 0755)
 	licenses(res)
+	helper := read("packaging/macmon/macmon")
+	if fmt.Sprintf("%x", sha256.Sum256(helper)) != "512b8105370914a528ce7d9493ac0c617a0c6097754bfb0b8759e84a2cde0bbf" {
+		panic("unexpected macmon v0.13.0 binary")
+	}
+	write(contents+"/Helpers/macmon", helper, 0755)
+	write(res+"/macmon-LICENSE.txt", read("packaging/macmon/LICENSE"), 0644)
 	write(res+"/Noto-OFL.txt", read("fonts/OFL.txt"), 0644)
 	data := read("icon.png")
 	icon := make([]byte, 16)
@@ -164,6 +170,7 @@ func dmg(tmp string) {
 		run("mkfs.hfsplus", "-v", "DeskMate", disk)
 		run("hfsplus", disk, "addall", folder)
 		run("hfsplus", disk, "chmod", "755", "/DeskMate.app/Contents/MacOS/DeskMate")
+		run("hfsplus", disk, "chmod", "755", "/DeskMate.app/Contents/Helpers/macmon")
 		run("hfsplus", disk, "symlink", "/Applications", "/Applications")
 		run("fsck.hfsplus", "-fn", disk)
 		run("dmg", "build", disk, output+name)

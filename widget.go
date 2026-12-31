@@ -29,6 +29,7 @@ type result struct {
 	query string
 }
 type widget struct {
+	preview      panelPreview
 	stats        metrics
 	samples      chan metrics
 	lastSample   time.Time
@@ -206,7 +207,12 @@ func (g *widget) request(key, arg string) {
 		idKey = "pad"
 	}
 	expected, _ := g.devices[idKey+"_id"].(string)
+	pending := g.preview.pending
+	g.preview = panelPreview{}
 	go func() {
+		if pending != nil {
+			<-pending
+		}
 		s := monitors(selected)
 		var err error
 		if key != "" {
@@ -432,6 +438,10 @@ func (g *widget) Update() error {
 				}
 			} else {
 				g.value = brightnessAt(g.x)
+				if down && previewPanel != nil {
+					id, _ := g.devices[g.drag+"_id"].(string)
+					g.preview.update(now, id, g.value)
+				}
 				if !down {
 					g.devices[g.drag] = g.value
 					g.request(g.drag, fmt.Sprint(g.value))
