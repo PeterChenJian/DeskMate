@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.6.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.7.md)
 
-**DeskMate v2.1.6** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
+**DeskMate v2.1.7** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -10,7 +10,7 @@ DeskMate puts a flip clock, local weather and a small aquarium beside your displ
 
 Fish keep their distance and eat only when a pellet meets their mouth. Click anywhere in the water to drop food there, or use **＋ Feed** to feed the fish from the center. A golden arowana cruises above the smaller fish and turns toward the food.
 
-Drag the app name to move the widget. Click a scene or press **1**, **2** or **3** to switch between Clock, Weather and Aquarium. Drag a brightness slider or use **−** and **+** for five percentage point steps. The secondary display’s power switch remains available when its brightness controls are off on supported devices.
+Use the system title bar to move, minimize or close DeskMate. On macOS, the standard window controls sit at the top left. Click a scene or press **1**, **2** or **3** to switch between Clock, Weather and Aquarium. Drag a brightness slider or use **−** and **+** for five percentage point steps. The secondary display’s power switch remains available when its brightness controls are off on supported devices.
 
 ## Screen saver
 
@@ -60,11 +60,11 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
-| Linux x86-64, X11 or XWayland | [deskmate_2.1.6_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/deskmate_2.1.6_amd64.deb) | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.6-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/DeskMate-2.1.7-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/DeskMate-2.1.7-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
+| Linux x86-64, X11 or XWayland | [deskmate_2.1.7_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/deskmate_2.1.7_amd64.deb) | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.7-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/DeskMate-2.1.7-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
 
-[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.6)
+[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.7)
 
 **Windows 10/11 x64** — Run the setup EXE to install for the current user or extract the ZIP and open `DeskMate.exe`. The builds are unsigned and SmartScreen may show a warning. Both use `%APPDATA%\deskmate\widget-v2.json`. Keep DeskMate running for the idle screensaver. Windows lock and sleep settings still apply.
 
@@ -73,7 +73,7 @@ Enable DDC/CI on your external monitor. Unavailable controls stay disabled. A mo
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** in Applications.
 
 ```sh
-sudo apt install ./deskmate_2.1.6_amd64.deb
+sudo apt install ./deskmate_2.1.7_amd64.deb
 ```
 
 **macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. CPU and GPU readings were confirmed on an M1 MacBook Air during testing. For built-in displays, DeskMate previews brightness while dragging and checks the system value after release. If the setting does not hold, use System Settings → Displays.

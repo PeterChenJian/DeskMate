@@ -29,14 +29,18 @@ type result struct {
 	query string
 }
 type widget struct {
-	preview      panelPreview
-	stats        metrics
-	samples      chan metrics
-	lastSample   time.Time
-	deviceOffset int
-	pressed      string
-	saver        saverState
-	zone         *time.Location
+	preview           panelPreview
+	brightnessKey     string
+	stepQueued        bool
+	brightnessFailure bool
+	steps             panelSteps
+	stats             metrics
+	samples           chan metrics
+	lastSample        time.Time
+	deviceOffset      int
+	pressed           string
+	saver             saverState
+	zone              *time.Location
 	prefs
 	path, locale, menu, drag                                 string
 	dict                                                     map[string]map[string]string
@@ -48,7 +52,7 @@ type widget struct {
 	busy, loading, failed, focused                           bool
 	lastPoll, lastQuery, started, lastTick, flip, errorUntil time.Time
 	prev, digits                                             string
-	x, y, dx, dy, value                                      int
+	x, y, value                                              int
 	fish                                                     []fish
 	food                                                     []pellet
 	renderer
@@ -127,7 +131,8 @@ func runWidget(view int) error {
 	if err := json.Unmarshal([]byte(translations), &g.dict); err != nil {
 		return err
 	}
-	e.SetWindowDecorated(false)
+	// The desktop owns the main title bar. Only screen saver views are borderless.
+	e.SetWindowDecorated(view < 0)
 	if view >= 0 {
 		if err := g.setupView(view); err != nil {
 			return err
@@ -156,6 +161,7 @@ func runWidget(view int) error {
 		e.SetWindowTitle(title)
 		presentView(title)
 	} else {
+		e.SetWindowResizingMode(e.WindowResizingModeEnabled)
 		e.SetWindowSize(1110, 419)
 	}
 	defer func() {
@@ -169,7 +175,7 @@ func runWidget(view int) error {
 	done := make(chan struct{})
 	defer close(done)
 	go schedule(g.wake, done)
-	return e.RunGameWithOptions(g, &e.RunGameOptions{ScreenTransparent: !g.saver.child, X11ClassName: class, X11InstanceName: "deskmate-v2"})
+	return e.RunGameWithOptions(g, &e.RunGameOptions{X11ClassName: class, X11InstanceName: "deskmate-v2"})
 }
 func (g *widget) Layout(w, h int) (int, int) {
 	if g.saver.child {
@@ -196,11 +202,17 @@ func (g *widget) widgetPoint(x, y int) (int, int) {
 	k := max(1, g.density)
 	return x / k, y / k
 }
+
+var detectScreens = monitors
+
 func (g *widget) request(key, arg string) {
 	if g.busy {
 		return
 	}
 	g.busy = true
+	if key == "main" || key == "pad" {
+		g.brightnessKey = key
+	}
 	selected := g.selected
 	idKey := key
 	if key == "power" {
@@ -213,7 +225,7 @@ func (g *widget) request(key, arg string) {
 		if pending != nil {
 			<-pending
 		}
-		s := monitors(selected)
+		s := detectScreens(selected)
 		var err error
 		if key != "" {
 			d := s.pad
@@ -287,10 +299,6 @@ func (g *widget) click() error {
 	}
 	g.input.Blur()
 	switch {
-	case action == "close":
-		return e.Termination
-	case action == "minimize":
-		e.MinimizeWindow()
 	case action == "language" || action == "device" || action == "about":
 		g.menu = action
 		g.deviceOffset = 0
@@ -309,9 +317,6 @@ func (g *widget) click() error {
 		g.saver.lastCheck = time.Time{}
 	case action == "displays":
 		go exec.Command("open", "x-apple.systempreferences:com.apple.Displays-Settings.extension").Run()
-	case action == "window":
-		g.drag = "window"
-		g.dx, g.dy = g.x, g.y
 	case g.Page == "weather" && hit(264, 88, 145, 38):
 		g.search(g.input.Text())
 	case g.Page == "tank" && hit(21, 68, 672, 331):
@@ -327,6 +332,7 @@ func (g *widget) click() error {
 			g.request("power", "0")
 		}
 	case action == "main" || action == "pad":
+		g.steps = panelSteps{}
 		g.drag = action
 	case action != "":
 		for _, key := range displayKeys {
@@ -339,7 +345,12 @@ func (g *widget) click() error {
 				v := max(1, min(100, n+step))
 				if v != n {
 					g.devices[key] = v
-					g.request(key, fmt.Sprint(v))
+					g.revision++
+					if g.busy {
+						g.stepQueued = true
+					} else {
+						g.startSteps(key, n, v, time.Now())
+					}
 				}
 			}
 		}
@@ -384,21 +395,41 @@ func (g *widget) edit() {
 		f.SetTextAndSelection(s, len(s), len(s))
 	}
 }
+func (g *widget) finishHardware(res result, now time.Time) {
+	key, queued := g.brightnessKey, g.stepQueued
+	target, ok := g.devices[key].(int)
+	id, _ := g.devices[key+"_id"].(string)
+	builtinPanel := key != "" && g.devices[key+"_builtin"] == true
+	g.brightnessKey, g.stepQueued = "", false
+	g.devices = res.data
+	if !g.hasPad() && g.menu == "device" {
+		g.menu = ""
+	}
+	g.revision++
+	g.busy = false
+	g.lastPoll = now
+	// A readback from an earlier click must not overwrite later steps.
+	if queued && ok && id != "" && g.devices[key+"_id"] == id && g.canAdjust(key) {
+		from := g.devices[key].(int)
+		g.devices[key] = target
+		g.startSteps(key, from, target, now)
+		return
+	}
+	if key != "" {
+		g.errorUntil = time.Time{}
+	}
+	if res.err != nil {
+		g.brightnessFailure = builtinPanel
+		fmt.Fprintln(os.Stderr, res.err)
+		g.errorUntil = now.Add(6 * time.Second)
+	}
+}
+
 func (g *widget) Update() error {
 	now := time.Now()
 	select {
 	case res := <-g.hardware:
-		g.devices = res.data
-		if !g.hasPad() && g.menu == "device" {
-			g.menu = ""
-		}
-		g.revision++
-		g.busy = false
-		g.lastPoll = now
-		if res.err != nil {
-			fmt.Fprintln(os.Stderr, res.err)
-			g.errorUntil = now.Add(6 * time.Second)
-		}
+		g.finishHardware(res, now)
 	default:
 	}
 	select {
@@ -415,6 +446,7 @@ func (g *widget) Update() error {
 		}
 	default:
 	}
+	g.advanceSteps(now)
 	if g.saver.child {
 		if err := g.viewInput(now); err != nil {
 			return err
@@ -431,23 +463,14 @@ func (g *widget) Update() error {
 		}
 		if g.drag != "" {
 			down := e.IsMouseButtonPressed(e.MouseButtonLeft)
-			if g.drag == "window" {
-				if down {
-					x, y := e.WindowPosition()
-					e.SetWindowPosition(x+g.x-g.dx, y+g.y-g.dy)
-				}
-			} else {
-				g.value = brightnessAt(g.x)
-				if down && previewPanel != nil {
-					id, _ := g.devices[g.drag+"_id"].(string)
-					g.preview.update(now, id, g.value)
-				}
-				if !down {
-					g.devices[g.drag] = g.value
-					g.request(g.drag, fmt.Sprint(g.value))
-				}
+			g.value = brightnessAt(g.x)
+			if down && previewPanel != nil {
+				id, _ := g.devices[g.drag+"_id"].(string)
+				g.preview.update(now, id, g.value)
 			}
 			if !down {
+				g.devices[g.drag] = g.value
+				g.request(g.drag, fmt.Sprint(g.value))
 				g.drag = ""
 			}
 		}
@@ -465,7 +488,7 @@ func (g *widget) Update() error {
 				}
 			}
 		}
-		if g.pressed == "" && g.drag == "" && g.menu == "" && (now.Sub(g.lastPoll) > 20*time.Second || (!g.focused && e.IsFocused())) {
+		if g.steps.key == "" && g.pressed == "" && g.drag == "" && g.menu == "" && (now.Sub(g.lastPoll) > 20*time.Second || (!g.focused && e.IsFocused())) {
 			g.request("", "")
 		}
 		g.focused = e.IsFocused()
@@ -498,6 +521,9 @@ func (g *widget) Update() error {
 		} else {
 			delay = time.Second / 60
 		}
+	}
+	if g.steps.key != "" || g.brightnessKey != "" && previewPanel != nil {
+		delay = min(delay, time.Second/60)
 	}
 	if g.interval != delay {
 		g.interval = delay

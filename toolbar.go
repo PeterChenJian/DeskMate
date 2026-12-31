@@ -24,8 +24,7 @@ func (b button) fill(ui canvas, r float32, c int) {
 
 var toolbar = []button{
 	{"clock", 207, 15, 158, 40}, {"weather", 371, 15, 158, 40}, {"tank", 535, 15, 158, 40},
-	{"saver", 713, 15, 108, 40}, {"preview", 822, 15, 44, 40}, {"language", 876, 15, 114, 40},
-	{"minimize", 1001, 15, 40, 40}, {"close", 1049, 15, 40, 40},
+	{"saver", 713, 15, 136, 40}, {"preview", 850, 15, 46, 40}, {"language", 906, 15, 183, 40},
 }
 var powerButton = button{"power", 1008, 176, 65, 41}
 var deviceButton = button{"device", 726, 175, 202, 44}
@@ -41,7 +40,10 @@ func (g *widget) selectable() bool {
 }
 func (g *widget) canAdjust(k string) bool {
 	_, ok := g.devices[k].(int)
-	return ok && !g.busy && (k != "pad" || g.devices["power"] != false)
+	return ok && (g.steps.key == "" || g.steps.key == k) && !g.busy && (k != "pad" || g.devices["power"] != false)
+}
+func (g *widget) canStep(k string) bool {
+	return g.canAdjust(k) || (previewPanel != nil && g.busy && g.brightnessKey == k)
 }
 func (g *widget) brightnessButtons(i int) [3]button {
 	y := 68 + 103*i + 51
@@ -76,22 +78,28 @@ func (g *widget) action() string {
 	if g.menu != "" {
 		return ""
 	}
-	if g.inside(18, 12, 43, 46) {
+	if g.inside(18, 12, 164, 46) {
 		return "about"
-	}
-	if g.inside(20, 12, 177, 46) {
-		return "window"
 	}
 	if runtime.GOOS == "darwin" && g.inside(731, 76, 195, 40) {
 		return "displays"
 	}
 	if g.busy {
+		for i, k := range displayKeys {
+			if g.canStep(k) {
+				for _, b := range g.brightnessButtons(i) {
+					if b.id != k && b.contains(g) {
+						return b.id
+					}
+				}
+			}
+		}
 		return ""
 	}
-	if _, ok := g.devices["power"].(bool); ok && g.hasPad() && powerButton.contains(g) {
+	if _, ok := g.devices["power"].(bool); ok && g.steps.key == "" && g.hasPad() && powerButton.contains(g) {
 		return "power"
 	}
-	if g.selectable() && deviceButton.contains(g) {
+	if g.steps.key == "" && g.selectable() && deviceButton.contains(g) {
 		return "device"
 	}
 	for i, k := range displayKeys {
@@ -167,7 +175,7 @@ func glyph(ui canvas, id string, x, y float64, c int) {
 			stroke(-2, -1, 1, 2)
 			ui.dot(x+4, y-2, 1.3, c)
 		}
-	case "minimize", "-":
+	case "-":
 		stroke(-6, 0, 6, 0)
 	case "+":
 		stroke(-6, 0, 6, 0)
@@ -182,16 +190,12 @@ func glyph(ui canvas, id string, x, y float64, c int) {
 }
 
 func (g *widget) drawChrome(ui canvas) {
-	ui.round(0, 0, 1110, 419, 25, 0x414451)
-	ui.round(1, 1, 1108, 417, 24, 0x13151e)
+	ui.dst.Fill(rgb(0x13151e))
 	ui.blit(g.brand, 21, 17, 36, 36, 1)
 	ui.left(g.t["app"], 65, 35, 17, 98, white)
-	for i := range 6 {
-		ui.dot(176+float64(i%2)*6, 29+float64(i/2)*6, 1.3, 0x747889)
-	}
 	hover := g.action()
-	ui.round(713, 15, 153, 40, 12, 0x262b3a)
-	ui.line(821, 23, 821, 47, 1, 0x464959)
+	ui.round(713, 15, 183, 40, 12, 0x262b3a)
+	ui.line(849, 23, 849, 47, 1, 0x464959)
 	for _, b := range toolbar {
 		c := muted
 		active := g.Page == b.id || g.menu == b.id
@@ -202,11 +206,7 @@ func (g *widget) drawChrome(ui canvas) {
 			b.fill(ui, 12, 0xbfb5ff)
 			c = 0x201c39
 		} else if hover == b.id {
-			bg := 0x34394b
-			if b.id == "close" {
-				bg = 0xb43d54
-			}
-			b.fill(ui, 12, bg)
+			b.fill(ui, 12, 0x34394b)
 			c = white
 		} else if b.id == "language" {
 			b.fill(ui, 12, 0x262b3a)
@@ -214,7 +214,7 @@ func (g *widget) drawChrome(ui canvas) {
 			c = purple
 		}
 		cx := float64(b.x + b.w/2)
-		if b.id == "close" || b.id == "minimize" || b.id == "preview" {
+		if b.id == "preview" {
 			glyph(ui, b.id, cx, 35, c)
 			continue
 		}
@@ -316,7 +316,7 @@ func (g *widget) controls(ui canvas) {
 		for _, j := range []int{0, 2} {
 			b := buttons[j]
 			shade, ink := 0x323644, white
-			if !g.canAdjust(k) {
+			if !g.canStep(k) {
 				shade, ink = 0x292c37, 0x686c7e
 			} else if hover == b.id {
 				shade, ink = bg, accent
@@ -392,8 +392,6 @@ func (g *widget) pointer() {
 	action := g.action()
 	cursor := e.CursorShapeDefault
 	switch {
-	case action == "window" || g.drag == "window":
-		cursor = e.CursorShapeMove
 	case action != "":
 		cursor = e.CursorShapePointer
 	case g.menu == "about":
@@ -424,13 +422,20 @@ func (g *widget) pointer() {
 	e.SetCursorShape(cursor)
 }
 
-// Sliders and the window move immediately. A toolbar command can be
+// Sliders move immediately. A toolbar command can be
 // cancelled by moving the pointer away before releasing the mouse.
 func (g *widget) mouse(pressed, released bool) error {
 	if pressed {
 		g.pressed = g.action()
+		if previewPanel != nil {
+			switch g.pressed {
+			case "main+", "main-", "pad+", "pad-":
+				g.pressed = ""
+				return g.click()
+			}
+		}
 		switch g.pressed {
-		case "", "window", "main", "pad":
+		case "", "main", "pad":
 			g.pressed = ""
 			return g.click()
 		}

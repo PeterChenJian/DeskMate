@@ -6,6 +6,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/tc-hib/winres"
 	ver "github.com/tc-hib/winres/version"
@@ -55,6 +56,6 @@ func windowsPackages(tmp string) {
 	setup := base + "-setup.exe"
 	path, err := filepath.Abs(output + setup)
 	check(err)
-	run("makensis", "-V2", "-DROOT="+tmp, "-DOUT="+path, "-DVERSION="+version, "packaging/setup.nsi")
+	run("makensis", "-V2", "-DROOT="+tmp, "-DOUT="+path, "-DVERSION="+version, "-DNUMERIC_VERSION="+strings.Split(version, "-")[0], "packaging/setup.nsi")
 	artifacts = append(artifacts, portable, setup)
 }

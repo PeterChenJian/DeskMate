@@ -27,8 +27,16 @@ func applyPanelBrightness(target int, readLevel func() (float64, bool), setLevel
 		}
 		return false
 	}
+	// The live slider (including a button burst) may already have applied
+	// this value. Avoid restarting the transition with an identical write.
+	if before, ok := readLevel(); ok && math.Abs(before*100-float64(target)) <= .5 {
+		wait(80 * time.Millisecond)
+		if after, ok := readLevel(); ok && math.Abs(after*100-float64(target)) <= .5 {
+			return nil
+		}
+	}
 	status := setLevel()
-	if status == 0 && settled() {
+	if settled() {
 		return nil
 	}
 	if fallback != nil {
@@ -67,4 +75,54 @@ func (p *panelPreview) update(now time.Time, id string, value int) {
 	done := make(chan struct{})
 	p.pending, p.last, p.value = done, now, value
 	go func(write func(string, int)) { defer close(done); write(id, value) }(previewPanel)
+}
+
+// Treat a burst of button taps as a single slider gesture. Keep the target
+// independent of intermediate system readings until the user stops tapping.
+type panelSteps struct {
+	key          string
+	from, target int
+	started      time.Time
+}
+
+func (g *widget) startSteps(key string, from, target int, now time.Time) {
+	if previewPanel == nil || g.devices[key+"_builtin"] != true {
+		g.request(key, fmt.Sprint(target))
+		return
+	}
+	if g.steps.key == key {
+		from = g.steps.from
+		if g.preview.pending != nil {
+			from = g.preview.value
+		}
+	}
+	g.steps = panelSteps{key, from, target, now}
+	g.advanceSteps(now)
+}
+
+func (g *widget) advanceSteps(now time.Time) {
+	s := g.steps
+	if s.key == "" {
+		return
+	}
+	elapsed := now.Sub(s.started)
+	id, _ := g.devices[s.key+"_id"].(string)
+	value := s.target
+	if elapsed < 70*time.Millisecond {
+		value = s.from + (s.target-s.from)/2
+	}
+	g.preview.update(now, id, value)
+	if elapsed >= 260*time.Millisecond {
+		g.steps = panelSteps{}
+		g.request(s.key, fmt.Sprint(s.target))
+	}
+}
+
+// Use the same user-brightness source as the UI snapshot. CoreDisplay
+// can lag behind DisplayServices, so use it only if the latter is unavailable.
+func verifyPanelLevel(level float64, valid bool, core float64) (float64, bool) {
+	if valid {
+		return level, true
+	}
+	return core, core >= 0 && core <= 1
 }

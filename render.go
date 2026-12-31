@@ -401,7 +401,11 @@ func (g *widget) Draw(dst *e.Image) {
 	}
 	if g.menu == "" && time.Now().Before(g.errorUntil) {
 		ui.round(715, 204, 370, 36, 12, 0x503735)
-		ui.label(g.t["displayError"], 900, 222, 14, 350, white)
+		msg := g.t["displayError"]
+		if g.brightnessFailure {
+			msg = g.t["brightnessUnconfirmed"]
+		}
+		ui.label(msg, 900, 222, 14, 350, white)
 	}
 }
 

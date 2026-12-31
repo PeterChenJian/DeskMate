@@ -16,10 +16,10 @@ func TestToolbarReleaseAndDismiss(t *testing.T) {
 	}
 	g.x, g.y = 1069, 35
 	if err := g.mouse(true, false); err != nil {
-		t.Fatal("closed on press")
+		t.Fatal("language action failed on press")
 	}
 	g.x = 410
-	if err := g.mouse(false, true); err != nil || g.Page != "tank" {
+	if err := g.mouse(false, true); err != nil || g.Page != "tank" || g.menu != "" {
 		t.Fatal("drag across buttons triggered a command")
 	}
 	tap(928, 36)
@@ -103,5 +103,15 @@ func TestSingleMonitorControls(t *testing.T) {
 	g.devices["power"] = false
 	if !g.hasPad() {
 		t.Fatal("cannot wake a powered-off display")
+	}
+}
+
+func TestNativeWindowToolbar(t *testing.T) {
+	g := widget{y: 35}
+	for x, want := range map[int]string{42: "about", 110: "about", 780: "saver", 873: "preview", 1021: "language", 1069: "language"} {
+		g.x = x
+		if got := g.action(); got != want {
+			t.Errorf("x=%d got %q want %q", x, got, want)
+		}
 	}
 }

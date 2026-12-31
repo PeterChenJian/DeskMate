@@ -1,8 +1,8 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.1.6.md)
+[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.1.7.md)
 
-**DeskMate v2.1.6** 支持 Windows 10/11 x64、macOS 和 Linux。使用 Go 和 Ebitengine 开发，升级后沿用 v2 设置。
+**DeskMate v2.1.7** 支持 Windows 10/11 x64、macOS 和 Linux。使用 Go 和 Ebitengine 开发，升级后沿用 v2 设置。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
@@ -10,7 +10,7 @@
 
 打开 **鱼缸**，点击水中任意位置就能投喂，也可以点 **＋ 投喂** 从水面中央撒下饲料。金龙鱼和六种小型热带鱼随呼吸开合嘴和鳃盖。抢食时鱼群保持间距，饵粒到达鱼嘴才会被吃掉。
 
-拖动左上角的应用名称可移动窗口。点击场景或按 **1 / 2 / 3** 切换时钟、天气和鱼缸。拖动滑块调节亮度，或点 **−** 和 **+** 每次调整 5 个百分点。副屏关闭时亮度按钮不可用，仍可使用电源开关重新开启支持的设备。
+通过系统标题栏移动、最小化或关闭窗口。macOS 的红黄绿窗口按钮位于左上角，Windows 和 Linux 沿用系统窗口样式。点击场景或按 **1 / 2 / 3** 切换时钟、天气和鱼缸。拖动滑块调节亮度，或点 **−** 和 **+** 每次调整 5 个百分点。副屏关闭时亮度按钮不可用，仍可使用电源开关重新开启支持的设备。
 
 ## 屏保
 
@@ -56,13 +56,13 @@
 
 从测试版升级时，DEB 会替换已安装的预览包。用户级安装请运行 `./install.sh` 更新启动项。程序会沿用 v2 设置。macOS 用户安装正式版后可将旧的 DeskMate Preview 移出「应用程序」。
 
-[下载正式版及校验文件](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.6)
+[下载正式版及校验文件](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.7)
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Windows 10/11 x64 | [安装版 EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-windows-x64-portable.zip) | 通过 WMI 调节笔记本内屏亮度，通过 DDC/CI 控制兼容的外接屏 |
-| Linux x86-64，X11 或 XWayland | [deskmate_2.1.6_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/deskmate_2.1.6_amd64.deb) | 按硬件能力调节双屏亮度和副屏电源 |
-| macOS 13 及以上，支持 Apple Silicon 和 Intel | [DeskMate-2.1.6-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.6/DeskMate-2.1.6-universal.dmg) | 兼容屏幕的亮度控制和系统显示器设置入口 |
+| Windows 10/11 x64 | [安装版 EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/DeskMate-2.1.7-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/DeskMate-2.1.7-windows-x64-portable.zip) | 通过 WMI 调节笔记本内屏亮度，通过 DDC/CI 控制兼容的外接屏 |
+| Linux x86-64，X11 或 XWayland | [deskmate_2.1.7_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/deskmate_2.1.7_amd64.deb) | 按硬件能力调节双屏亮度和副屏电源 |
+| macOS 13 及以上，支持 Apple Silicon 和 Intel | [DeskMate-2.1.7-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.7/DeskMate-2.1.7-universal.dmg) | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
 **Windows 10/11 x64** 运行安装包可为当前用户安装，也可以解压 ZIP 后直接打开 `DeskMate.exe`。安装包和程序均未签名，SmartScreen 可能会提示风险。两者都将设置保存在 `%APPDATA%\deskmate\widget-v2.json`。使用自动屏保时请保持程序运行，Windows 锁屏和休眠设置仍然有效。
 
@@ -71,7 +71,7 @@
 **Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣」或「DeskMate」。
 
 ```sh
-sudo apt install ./deskmate_2.1.6_amd64.deb
+sudo apt install ./deskmate_2.1.7_amd64.deb
 ```
 
 **macOS** 打开磁盘映像，将 DeskMate 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。M1 MacBook Air 已在测试版上验证 CPU 和 GPU 温度。拖动内屏亮度滑块时可预览，松手后程序会复核系统亮度。若设置仍无法保持，可通过「系统设置 → 显示器」调整。
