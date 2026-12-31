@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.1.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.1.md)
 
-**DeskMate** runs on Go and Ebitengine. It keeps your v2 settings when upgrading.
+**DeskMate v2.1.1** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -52,20 +52,20 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Windows 10/11 x64 | v2.1.0 setup EXE or portable ZIP (local build) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
-| Linux x86-64, X11 or XWayland | `deskmate_2.0.1_amd64.deb` | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | `DeskMate-2.0.1-universal.dmg` | Brightness on compatible displays and a shortcut to Display Settings |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
+| Linux x86-64, X11 or XWayland | [deskmate_2.1.1_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/deskmate_2.1.1_amd64.deb) | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.1-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
 
-Build the packages with `go run ./packaging deb` or `go run ./packaging dmg` and open `dist/stable/`. See [GitHub Releases](https://github.com/PeterChenJian/DeskMate/releases/latest) for downloads.
+[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.1)
 
-**Windows 10/11 x64** — Run `go run ./packaging windows` with [NSIS](packaging/README.md) installed. In `dist/windows/`, run the setup EXE to install for the current user or extract the ZIP and open `DeskMate.exe`. The builds are unsigned and SmartScreen may show a warning. Both use `%APPDATA%\deskmate\widget-v2.json`. Keep DeskMate running for the idle screensaver. Windows lock and sleep settings still apply.
+**Windows 10/11 x64** — Run the setup EXE to install for the current user or extract the ZIP and open `DeskMate.exe`. The builds are unsigned and SmartScreen may show a warning. Both use `%APPDATA%\deskmate\widget-v2.json`. Keep DeskMate running for the idle screensaver. Windows lock and sleep settings still apply.
 
 Enable DDC/CI on your external monitor. Unavailable controls stay disabled. A monitor that stops responding to DDC/CI in standby may need its physical power button to wake up.
 
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** in Applications.
 
 ```sh
-sudo apt install ./deskmate_2.0.1_amd64.deb
+sudo apt install ./deskmate_2.1.1_amd64.deb
 ```
 
 **macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac.
@@ -92,4 +92,4 @@ Use `~/.local/bin/deskmate status` to inspect detected displays and `~/.local/bi
 
 The Linux app saves the last city, tab and language preference in `~/.config/deskmate/widget-v2.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
 
-**Search keywords** — multilingual desktop widget, screensaver, screen saver, aquarium screensaver, flip clock screensaver, weather screensaver, 屏保, 屏幕保护程序, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, Ebitengine, Go, flip clock, animated weather, virtual aquarium, golden arowana.
+**Search keywords** — multilingual desktop widget, screensaver, screen saver, aquarium screensaver, flip clock screensaver, weather screensaver, 屏保, 屏幕保护程序, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Windows 11, Windows 10, Linux backlight, GNOME Wayland, Ebitengine, Go, flip clock, animated weather, virtual aquarium, golden arowana.

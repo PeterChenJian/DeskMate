@@ -1,8 +1,8 @@
 # 桌面伴侣 · DeskMate
 
-[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.1.md)
+[English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.1.1.md)
 
-**DeskMate** 使用 Go 和 Ebitengine，升级后沿用 v2 的设置。
+**DeskMate v2.1.1** 支持 Windows 10/11 x64、macOS 和 Linux。使用 Go 和 Ebitengine 开发，升级后沿用 v2 设置。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
@@ -48,22 +48,22 @@
 
 从测试版升级时，DEB 会替换已安装的预览包。用户级安装请运行 `./install.sh` 更新启动项。程序会沿用 v2 设置。macOS 用户安装正式版后可将旧的 DeskMate Preview 移出「应用程序」。
 
-运行 `go run ./packaging deb` 或 `go run ./packaging dmg`，在 `dist/stable/` 目录中获取安装包。也可直接[下载正式版](https://github.com/PeterChenJian/DeskMate/releases/latest)。
+[下载正式版及校验文件](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.1)
 
 | 平台 | 安装包 | 屏幕控制 |
 | --- | --- | --- |
-| Windows 10/11 x64 | v2.1.0 安装版 EXE 或免安装 ZIP（本地构建） | 通过 WMI 调节笔记本内屏亮度，通过 DDC/CI 控制兼容的外接屏 |
-| Linux x86-64，X11 或 XWayland | `deskmate_2.0.1_amd64.deb` | 按硬件能力调节双屏亮度和副屏电源 |
-| macOS 13 及以上，支持 Apple Silicon 和 Intel | `DeskMate-2.0.1-universal.dmg` | 兼容屏幕的亮度控制和系统显示器设置入口 |
+| Windows 10/11 x64 | [安装版 EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-windows-x64-setup.exe) · [免安装 ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-windows-x64-portable.zip) | 通过 WMI 调节笔记本内屏亮度，通过 DDC/CI 控制兼容的外接屏 |
+| Linux x86-64，X11 或 XWayland | [deskmate_2.1.1_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/deskmate_2.1.1_amd64.deb) | 按硬件能力调节双屏亮度和副屏电源 |
+| macOS 13 及以上，支持 Apple Silicon 和 Intel | [DeskMate-2.1.1-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-universal.dmg) | 兼容屏幕的亮度控制和系统显示器设置入口 |
 
-**Windows 10/11 x64** 安装 [NSIS](packaging/README.md) 后运行 `go run ./packaging windows`，输出目录为 `dist/windows/`。运行安装包可为当前用户安装，也可以解压 ZIP 后直接打开 `DeskMate.exe`。安装包和程序均未签名，SmartScreen 可能会提示风险。两者都将设置保存在 `%APPDATA%\deskmate\widget-v2.json`。使用自动屏保时请保持程序运行，Windows 锁屏和休眠设置仍然有效。
+**Windows 10/11 x64** 运行安装包可为当前用户安装，也可以解压 ZIP 后直接打开 `DeskMate.exe`。安装包和程序均未签名，SmartScreen 可能会提示风险。两者都将设置保存在 `%APPDATA%\deskmate\widget-v2.json`。使用自动屏保时请保持程序运行，Windows 锁屏和休眠设置仍然有效。
 
 请在外接显示器菜单中启用 DDC/CI。硬件不支持的控制项会显示为灰色。部分显示器待机后会停止响应 DDC/CI，需要按显示器上的电源键唤醒。
 
 **Ubuntu 24.04 及以上** 可在下载目录执行以下命令，安装后在「显示应用」中搜索「桌面伴侣」或「DeskMate」。
 
 ```sh
-sudo apt install ./deskmate_2.0.1_amd64.deb
+sudo apt install ./deskmate_2.1.1_amd64.deb
 ```
 
 **macOS** 打开磁盘映像，将 DeskMate 拖入「应用程序」。当前版本未进行 Apple Developer ID 签名和公证，系统可能阻止运行。磁盘映像已在 Linux 下检查，尚未通过 Mac 实机验证。
@@ -90,4 +90,4 @@ go test ./...
 
 Linux 版将上次使用的城市、页面和语言偏好保存在 `~/.config/deskmate/widget-v2.json`。天气查询会向 [Open-Meteo](https://open-meteo.com/) 发送城市名称和匹配到的坐标，默认城市为上海。时钟和鱼缸可以离线使用。摄影素材详见[图片来源与许可链接](assets/README.md)。
 
-**搜索关键词**　桌面组件、屏保、屏幕保护程序、鱼缸屏保、翻页时钟屏保、天气屏保、screensaver、screen saver、双屏亮度调节、副屏电源开关、华硕灵耀双屏、ZenBook Duo、ScreenPad、外接显示器、DDC/CI、Linux 背光、GNOME Wayland、Ebitengine、Go、翻页时钟、动态天气、桌面鱼缸、金龙鱼。
+**搜索关键词**　桌面组件、屏保、屏幕保护程序、鱼缸屏保、翻页时钟屏保、天气屏保、screensaver、screen saver、双屏亮度调节、副屏电源开关、华硕灵耀双屏、ZenBook Duo、ScreenPad、外接显示器、DDC/CI、Windows 11、Windows 10、Linux 背光、GNOME Wayland、Ebitengine、Go、翻页时钟、动态天气、桌面鱼缸、金龙鱼。
