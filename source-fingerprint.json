@@ -1,0 +1,135 @@
+{
+  "workId": "861434-CD2145-688C7D",
+  "version": "2.1.3",
+  "sourceSha256": "44974ceeae51dcd6381ac849f0517a74a6fec9bfc1da9febd897bcdcfb241737",
+  "files": [
+    {
+      "path": "VERSION",
+      "sha256": "eb01a4e8e8922406f15a22cadc3fae28d4f513afe11b4734788eb2ea73cf034e"
+    },
+    {
+      "path": "about.go",
+      "sha256": "1ccd31dba71ce36ef3581b02e8ea1f5ce81d6e21cbaa04a3198c40a54e943cfc"
+    },
+    {
+      "path": "aquarium.go",
+      "sha256": "f9a76be4b03aa094895d1f299d75c9c39388c11f235f963c22232a5eefff92d8"
+    },
+    {
+      "path": "atmosphere.go",
+      "sha256": "79d8e4402e9be88ee89c5a511444b48d7926a342d1167c588ce71f718e168063"
+    },
+    {
+      "path": "backlight_linux.go",
+      "sha256": "de2110ac693af6f87520d6bbcb2a374402bfbc7622080c049650daeedc5cd25d"
+    },
+    {
+      "path": "canvas.go",
+      "sha256": "46f0ca0d639272677b67ccbb5ceb3931a1faa30715924231b5df05d91dce64e6"
+    },
+    {
+      "path": "displays_linux.go",
+      "sha256": "69895c917f91b584ade97cc4ff4bb3ca51592304248388ccdaa80205f4a13870"
+    },
+    {
+      "path": "feeding.go",
+      "sha256": "eafa8182ba536f87392b2a549613364853dddc94efce1f4edb54dff0e335ba0d"
+    },
+    {
+      "path": "fish_render.go",
+      "sha256": "7b62e241b1921a0ad8ce691cd687fbc278aa59b235eedb64a107b208400eeae4"
+    },
+    {
+      "path": "fonts_darwin.go",
+      "sha256": "d9428aec750bcfac17a59e9954d98cc04a10c555c6220a339229bea3b33eed4c"
+    },
+    {
+      "path": "go.mod",
+      "sha256": "eeb09d12c5688fd309276b120d6c5f0305f4cde857d229dffaec94a0c1a9c527"
+    },
+    {
+      "path": "go.sum",
+      "sha256": "9f52129e0f92985acf5e8fe547ae8757642c973afe7a438821bb944f895f0ca3"
+    },
+    {
+      "path": "idle_darwin.go",
+      "sha256": "c87408bb809e6bc24ce45709d9ce9b08595924167ae05ba6c137778cc5e9c385"
+    },
+    {
+      "path": "idle_linux.go",
+      "sha256": "414895e24ba71a1a6d36ec192e3ddceb23ccc2881baedfaaf7e64f3ac0d616ae"
+    },
+    {
+      "path": "idle_windows.go",
+      "sha256": "e2ddca0dcd7403c31dd838047414d0c12e3c0d04abb1edf54e6485404499a705"
+    },
+    {
+      "path": "internal/work/manifest.go",
+      "sha256": "e5eae057bf32e747df8ff7430125647f1aefb974b18bdde2fbb8cc98386515c3"
+    },
+    {
+      "path": "languages.json",
+      "sha256": "df8ab49fbda43fc70a74245d3f5fec1d34d0d6fe9e168046dfa6db486b097dd4"
+    },
+    {
+      "path": "lighting.go",
+      "sha256": "32cd6f8d4afe74439a9b9c620b2a3d5f6fc5aaab2811e3be4b28e1b672e04706"
+    },
+    {
+      "path": "main.go",
+      "sha256": "d61c8c281b3cc2dc1a5da81d5ceb967b0ecb0e11f12fa0108183f0496550dd2e"
+    },
+    {
+      "path": "monitors.go",
+      "sha256": "a57834084f90fd6344f910c364d598f7301c44ee703b773ea5a54330184fe202"
+    },
+    {
+      "path": "monitors_darwin.go",
+      "sha256": "2964858ce7a5d978e231c05f1312454af843fa9bfccb98132030fd5494b1d18b"
+    },
+    {
+      "path": "monitors_windows.go",
+      "sha256": "bd41d836586a52306930f903197c1632ea647bf63333f14d6bc20281370a9a87"
+    },
+    {
+      "path": "render.go",
+      "sha256": "229fc30d2d8d19810be96af6b78d30d9a670ba3d4f19b33d54e035c99b5b33e8"
+    },
+    {
+      "path": "saver.go",
+      "sha256": "b2d02abbd8006162b502b200eec4513ef03410a4bf81bdd8daadaee2993d8c25"
+    },
+    {
+      "path": "saver_ui.go",
+      "sha256": "077d7f4c1fb3e487cbe3c61a0d829f82490a0dbf5e4161d950bb2c5f33ab7e62"
+    },
+    {
+      "path": "scene.kage",
+      "sha256": "fb0075f31db49051cba7a6a9e24686d8733b0f52e386ca20e7ac33abbf20c686"
+    },
+    {
+      "path": "scenery.go",
+      "sha256": "09e362fbd0ffd20e6e560fa151b24545cdebff2242e048ff4122279fb2014fe2"
+    },
+    {
+      "path": "swimming.go",
+      "sha256": "c391553197622926a7eeba9e1114804e301494153d1b64f5af3d5fc11dc418c2"
+    },
+    {
+      "path": "toolbar.go",
+      "sha256": "b9bbac082edd0da114986c47d5711ce85c47fa87fffb0ef5efc5cb559057ab43"
+    },
+    {
+      "path": "version.properties",
+      "sha256": "57d1cb25a99093479cf743ecce1209b5d151ba614568c782c68e0b42045ba544"
+    },
+    {
+      "path": "weather.go",
+      "sha256": "c4a09eceef72872532b5dcfa08269f4d80b8711e96e5a93af677dfb577c3cd66"
+    },
+    {
+      "path": "widget.go",
+      "sha256": "8e3b9b6dc63ae8a7418cb1d1ff6e0c2efb5ae1aac58682133799b8900a82fd43"
+    }
+  ]
+}

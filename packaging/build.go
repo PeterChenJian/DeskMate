@@ -3,6 +3,7 @@ package main
 
 import (
 	"crypto/sha256"
+	"deskmate/internal/work"
 	"encoding/binary"
 	"fmt"
 	"os"
@@ -50,6 +51,9 @@ func build(platform, arch, path string) {
 	check(cmd.Run())
 }
 func licenses(dir string) {
+	manifest, err := work.JSON(os.DirFS("."))
+	check(err)
+	write(dir+"/source-fingerprint.json", manifest, 0644)
 	write(dir+"/LICENSE", read("LICENSE"), 0644)
 	write(dir+"/assets.md", read("assets/README.md"), 0644)
 	modules, err := exec.Command("go", "list", "-m", "-f", "{{if not .Main}}{{.Dir}}{{end}}", "all").Output()

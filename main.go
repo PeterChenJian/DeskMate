@@ -33,7 +33,7 @@ func main() {
 		}
 	}
 	if len(os.Args) == 2 && os.Args[1] == "--fingerprint" {
-		fmt.Println(fingerprint)
+		fmt.Println(identity.SourceSHA256)
 		return
 	}
 	if len(os.Args) == 2 && os.Args[1] == "--version" {

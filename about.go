@@ -1,12 +1,9 @@
 package main
 
 import (
-	"bytes"
-	"crypto/sha256"
+	"deskmate/internal/work"
 	"embed"
-	"fmt"
 	"image/color"
-	"strings"
 	"time"
 
 	"github.com/hajimehoshi/ebiten/v2/vector"
@@ -15,39 +12,23 @@ import (
 const (
 	author     = "PeterChenJian"
 	contact    = "peter.chen@30tech.net"
-	workID     = "DM-001"
 	projectURL = "https://github.com/PeterChenJian/DeskMate"
 )
 
 // Include all platform implementations so the fingerprint is independent of
 // the build host, target architecture, compiler flags and build timestamp.
 //
-//go:embed *.go go.mod go.sum scene.kage languages.json VERSION
+//go:embed *.go internal/work/*.go go.mod go.sum scene.kage languages.json VERSION version.properties
 var sources embed.FS
 
-func sourceFingerprint() string {
-	h := sha256.New()
-	files, err := sources.ReadDir(".")
+var identity = func() work.Manifest {
+	m, err := work.Compute(sources)
 	if err != nil {
 		panic(err)
 	}
-	for _, f := range files {
-		name := f.Name()
-		if strings.HasSuffix(name, "_test.go") {
-			continue
-		}
-		data, err := sources.ReadFile(name)
-		if err != nil {
-			panic(err)
-		}
-		data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
-		fmt.Fprintf(h, "%s\x00%d\x00", name, len(data))
-		h.Write(data)
-	}
-	return fmt.Sprintf("%x", h.Sum(nil))
-}
+	return m
+}()
 
-var fingerprint = sourceFingerprint()
 var aboutButton = button{"about", 731, 348, 340, 36}
 var aboutClose = button{"close", 877, 29, 38, 38}
 
@@ -73,7 +54,7 @@ func (g *widget) drawAbout(ui canvas) {
 		{"updated", stamp},
 		{"email", contact},
 		{"copyright", "© 2026 " + author + "  ·  " + g.t["terms"]},
-		{"workID", workID},
+		{"workID", identity.WorkID},
 		{"fingerprint", "SHA-256"},
 	}
 	for i, row := range rows {
@@ -87,5 +68,5 @@ func (g *widget) drawAbout(ui canvas) {
 		ui.left(row[1], 375, y, 16, 530, ink)
 	}
 	ui.round(201, 357, 707, 32, 8, 0x131521)
-	ui.label(fingerprint, 555, 373, 16, 680, 0xbce7df)
+	ui.label(identity.SourceSHA256[:16], 555, 373, 18, 680, 0xbce7df)
 }

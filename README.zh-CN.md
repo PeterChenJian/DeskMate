@@ -96,6 +96,6 @@ Linux 版将上次使用的城市、页面和语言偏好保存在 `~/.config/de
 
 **DeskMate** © 2026 [PeterChenJian](https://github.com/PeterChenJian/DeskMate)。依据[非商业许可协议](LICENSE)，个人可为非商业目的使用和修改本项目。个人非商业二次开发也须在 README、许可证和软件「关于」页面保留原作者署名、项目名称、版权声明及原仓库链接，并明确标注二次开发版本和修改内容。商业使用须事先获得原作者书面授权，请联系 [peter.chen@30tech.net](mailto:peter.chen@30tech.net)。第三方内容适用各自的许可证。
 
-从 v2.1.2 起，点击左上角图标或选择「语言 → 关于桌面伴侣」可查看作品信息。DM-001 是项目内部作品编号，不代表官方版权登记。运行 `deskmate --fingerprint` 可输出与「关于」页面一致的 SHA-256 源码指纹。
+点击左上角图标或选择「语言 → 关于桌面伴侣」。从 v2.1.3 起，完整作品编号以 [version.properties](version.properties) 中的 `app.workId` 为准，跨平台、跨版本固定。此编号由项目内部使用，不代表官方版权登记。关于页面显示源码 SHA-256 的前 16 位，运行 `deskmate --fingerprint` 可查看完整值。
 
-指纹覆盖根目录下所有平台的非测试 Go 文件、`go.mod`、`go.sum`、`languages.json`、`scene.kage` 和 `VERSION`。按文件名字典序逐个处理，先将 CRLF 换行统一为 LF，再依次向同一个 SHA-256 哈希中写入文件名、零字节、规范化后的十进制字节数、零字节和规范化后的文件内容。指纹不包含图片、字体、打包代码及构建时间。校验下载包请使用发布页的 `SHA256SUMS`。
+在项目根目录运行 `go run ./cmd/fingerprint` 可复算[源码指纹清单](source-fingerprint.json)。程序按相对路径排序，将指定文本的换行统一为 LF，逐文件计算 SHA-256，再对紧凑 JSON 摘要表计算 SHA-256。编号和指纹均不关联用户或设备，仅作为作品归属的辅助信息。校验下载包请另用发布页的 `SHA256SUMS`。

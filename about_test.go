@@ -1,7 +1,9 @@
 package main
 
 import (
+	"deskmate/internal/work"
 	"encoding/hex"
+	"os"
 	"testing"
 )
 
@@ -39,7 +41,11 @@ func TestAbout(t *testing.T) {
 	}
 }
 func TestFingerprint(t *testing.T) {
-	if b, err := hex.DecodeString(fingerprint); err != nil || len(b) != 32 || fingerprint != sourceFingerprint() {
+	disk, err := work.Compute(os.DirFS("."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b, err := hex.DecodeString(identity.SourceSHA256); err != nil || len(b) != 32 || disk.SourceSHA256 != identity.SourceSHA256 || identity.WorkID != disk.WorkID {
 		t.Fatal("invalid source fingerprint")
 	}
 }
