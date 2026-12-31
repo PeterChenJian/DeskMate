@@ -237,6 +237,30 @@ func blit(dst, img *e.Image, x, y, w, h, alpha float64) {
 	dst.DrawImage(img, &o)
 }
 
+// Fit a fixed pair of digit cells to the card. Use the same reference
+// for every minute so the baseline and spacing stay put during flips.
+func (g *renderer) clockDigits(n string, fg int) {
+	face := g.faceFor(n, 356)
+	width, _ := txt.Measure("00", face, 0)
+	op := &txt.DrawOptions{}
+	op.PrimaryAlign = txt.AlignCenter
+	op.SecondaryAlign = txt.AlignCenter
+	bounds := txt.AppendLazyGlyphs(nil, "0", face, &op.LayoutOptions)[0].ImageBounds
+	y := 180 - float64(bounds.Min.Y+bounds.Max.Y)/2
+	draw := func(dx, dy float64, ink int) {
+		op.GeoM.Reset()
+		op.GeoM.Scale(366/width, 1)
+		op.GeoM.Translate(240+dx, y+dy)
+		op.Filter = e.FilterLinear
+		op.ColorScale.Reset()
+		op.ColorScale.ScaleWithColor(rgb(ink))
+		txt.Draw(g.card, n, face, op)
+	}
+	draw(3, 2, 0x922357)
+	draw(-3, -1, 0x067586)
+	draw(0, 0, fg)
+}
+
 // Render both halves at double density so the split and hinge highlights
 // stay aligned even when the desktop uses fractional scaling.
 func (g *widget) clock() {
@@ -280,9 +304,7 @@ func (g *widget) clock() {
 			}
 			line(g.card, 120, 16, 443, 16, 2, 0x313446)
 			line(g.card, 37, 344, 360, 344, 2, 0x313446)
-			g.label(g.card, n, 244, 178, 308, 432, 0x922357)
-			g.label(g.card, n, 236, 174, 308, 432, 0x067586)
-			g.label(g.card, n, 240, 175, 308, 432, fg)
+			g.clockDigits(n, fg)
 			img := g.card.SubImage(image.Rect(0, y, 480, y+180)).(*e.Image)
 			var op e.DrawImageOptions
 			flare := .048 * math.Sin(scale*math.Pi)

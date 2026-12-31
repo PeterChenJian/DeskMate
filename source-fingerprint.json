@@ -1,11 +1,11 @@
 {
   "workId": "861434-CD2145-688C7D",
-  "version": "2.1.3",
-  "sourceSha256": "44974ceeae51dcd6381ac849f0517a74a6fec9bfc1da9febd897bcdcfb241737",
+  "version": "2.1.4",
+  "sourceSha256": "374ded19bd99faf0ad8dc45f777b52ea66ed405859e9d070b0a8269fc1a58bc7",
   "files": [
     {
       "path": "VERSION",
-      "sha256": "eb01a4e8e8922406f15a22cadc3fae28d4f513afe11b4734788eb2ea73cf034e"
+      "sha256": "d9dfaecfc0eef124084749758c52bbfcf103fdff00723e3d3b75de29e8f69f2f"
     },
     {
       "path": "about.go",
@@ -93,7 +93,7 @@
     },
     {
       "path": "render.go",
-      "sha256": "229fc30d2d8d19810be96af6b78d30d9a670ba3d4f19b33d54e035c99b5b33e8"
+      "sha256": "2c21dd7cba62d25eb5efb92e2d6f57c45928f4e99b928bd153963c87ce8c9c8d"
     },
     {
       "path": "saver.go",
