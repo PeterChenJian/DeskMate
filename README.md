@@ -1,8 +1,8 @@
 # DeskMate · 桌面伴侣
 
-**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.1.md)
+**English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.1.3.md)
 
-**DeskMate v2.1.1** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
+**DeskMate v2.1.3** runs on Windows 10/11 x64, macOS and Linux. It is built with Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -34,7 +34,7 @@ Search by city name or pinyin. Scenes change every 36 seconds with a six-second 
 
 ### Flip clock
 
-Cyan and magenta accents frame the clock on black. Only the hour and minute cards flip. Seconds update quietly beside the date. Open **Language** to see the version and build time.
+Cyan and magenta accents frame the clock on black. Only the hour and minute cards flip. Seconds update quietly beside the date. Click the app icon to see the version and build time.
 
 ![A 24-hour flip clock with seconds below the cards](docs/screenshots/en/clock.png)
 
@@ -52,11 +52,11 @@ The screenshots above show the Linux build.
 
 | Platform | Package | Display controls |
 | --- | --- | --- |
-| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
-| Linux x86-64, X11 or XWayland | [deskmate_2.1.1_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/deskmate_2.1.1_amd64.deb) | Independent brightness and secondary power where supported |
-| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.1-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.1/DeskMate-2.1.1-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
+| Windows 10/11 x64 | [Setup EXE](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.3/DeskMate-2.1.3-windows-x64-setup.exe) · [Portable ZIP](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.3/DeskMate-2.1.3-windows-x64-portable.zip) | Laptop panel brightness via WMI and compatible external displays via DDC/CI |
+| Linux x86-64, X11 or XWayland | [deskmate_2.1.3_amd64.deb](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.3/deskmate_2.1.3_amd64.deb) | Independent brightness and secondary power where supported |
+| macOS 13+, Apple Silicon and Intel | [DeskMate-2.1.3-universal.dmg](https://github.com/PeterChenJian/DeskMate/releases/download/v2.1.3/DeskMate-2.1.3-universal.dmg) | Brightness on compatible displays and a shortcut to Display Settings |
 
-[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.1)
+[Download the release and checksums](https://github.com/PeterChenJian/DeskMate/releases/tag/v2.1.3)
 
 **Windows 10/11 x64** — Run the setup EXE to install for the current user or extract the ZIP and open `DeskMate.exe`. The builds are unsigned and SmartScreen may show a warning. Both use `%APPDATA%\deskmate\widget-v2.json`. Keep DeskMate running for the idle screensaver. Windows lock and sleep settings still apply.
 
@@ -65,7 +65,7 @@ Enable DDC/CI on your external monitor. Unavailable controls stay disabled. A mo
 **Ubuntu 24.04 or later** — In the download directory, run the following command and search for **DeskMate** in Applications.
 
 ```sh
-sudo apt install ./deskmate_2.1.1_amd64.deb
+sudo apt install ./deskmate_2.1.3_amd64.deb
 ```
 
 **macOS** — Open the disk image and drag DeskMate into Applications. This build has no Apple Developer ID signature or notarization. Gatekeeper may block it. The disk image has been checked on Linux, but the app has not been tested on a Mac.
