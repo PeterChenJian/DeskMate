@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文** · [版本下载](https://github.com/PeterChenJian/DeskMate/releases) · [安装](#安装) · [更新记录](docs/v2.0.1.md)
 
-**v2.0.1**（本地构建）使用 Go 和 Ebitengine，升级后沿用 v2 的设置。
+**v2.0.1**使用 Go 和 Ebitengine，升级后沿用 v2 的设置。
 
 把桌面伴侣放在副屏上，左侧可以切换翻页时钟、当地天气和互动鱼缸，右侧随时调节屏幕亮度。只有一块屏幕时，左侧三个组件也能正常使用。
 
@@ -85,4 +85,4 @@ go test ./...
 
 Linux 版将上次使用的城市、页面和语言偏好保存在 `~/.config/deskmate/widget-v2.json`。天气查询会向 [Open-Meteo](https://open-meteo.com/) 发送城市名称和匹配到的坐标，默认城市为上海。时钟和鱼缸可以离线使用。摄影素材详见[图片来源与许可链接](assets/README.md)。
 
-**搜索关键词**　桌面组件、双屏亮度调节、副屏电源开关、华硕灵耀双屏、ZenBook Duo、ScreenPad、外接显示器、DDC/CI、Linux 背光、GNOME Wayland、Ebitengine、Go、翻页时钟、动态天气、桌面鱼缸、金龙鱼。
+**搜索关键词**　桌面组件、屏保、屏幕保护程序、鱼缸屏保、翻页时钟屏保、天气屏保、screensaver、screen saver、双屏亮度调节、副屏电源开关、华硕灵耀双屏、ZenBook Duo、ScreenPad、外接显示器、DDC/CI、Linux 背光、GNOME Wayland、Ebitengine、Go、翻页时钟、动态天气、桌面鱼缸、金龙鱼。

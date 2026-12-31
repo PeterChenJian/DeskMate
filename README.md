@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md) · [Releases](https://github.com/PeterChenJian/DeskMate/releases) · [Install](#install) · [Release notes](docs/v2.0.1.md)
 
-**v2.0.1** (local build) runs on Go and Ebitengine. It keeps your v2 settings when upgrading.
+**v2.0.1** runs on Go and Ebitengine. It keeps your v2 settings when upgrading.
 
 DeskMate puts a flip clock, local weather and a small aquarium beside your display controls. Keep it on a second screen to adjust brightness, check the forecast or feed the fish without switching windows.
 
@@ -87,4 +87,4 @@ Use `~/.local/bin/deskmate status` to inspect detected displays and `~/.local/bi
 
 The Linux app saves the last city, tab and language preference in `~/.config/deskmate/widget-v2.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
 
-**Search keywords** — multilingual desktop widget, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, Ebitengine, Go, flip clock, animated weather, virtual aquarium, golden arowana.
+**Search keywords** — multilingual desktop widget, screensaver, screen saver, aquarium screensaver, flip clock screensaver, weather screensaver, 屏保, 屏幕保护程序, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Linux backlight, GNOME Wayland, Ebitengine, Go, flip clock, animated weather, virtual aquarium, golden arowana.
