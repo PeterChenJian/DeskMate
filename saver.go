@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/exec"
+	"runtime"
 	"slices"
 	"time"
 
@@ -185,7 +186,13 @@ func (g *widget) pollSaver(now time.Time) bool {
 		}
 		if s.cancel != nil {
 			// A decrease in system idle time also catches input on another monitor.
-			if sample.locked || (sample.ok && s.previous.ok && sample.duration < s.previous.duration && now.Sub(s.launched) > 450*time.Millisecond) {
+			grace := 450 * time.Millisecond
+			// Windows can reset its last-input tick when the fullscreen
+			// window gains focus. The view still handles direct input.
+			if runtime.GOOS == "windows" {
+				grace = 2 * time.Second
+			}
+			if sample.locked || (sample.ok && s.previous.ok && sample.duration < s.previous.duration && now.Sub(s.launched) > grace) {
 				s.cancel()
 			}
 		} else if !s.blocked && g.Saver.due(sample) && g.drag == "" && !g.busy {

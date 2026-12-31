@@ -71,10 +71,13 @@ func localeFor(tag string) string {
 	}
 	return "en"
 }
+
+var defaultLocale = "en"
+
 func (g *widget) language(code string) {
 	g.Language = code
 	if code == "auto" || g.dict[code] == nil {
-		code := "en"
+		code := defaultLocale
 		if runtime.GOOS == "darwin" {
 			if out, err := exec.Command("defaults", "read", "-g", "AppleLocale").Output(); err == nil {
 				code = strings.TrimSpace(string(out))

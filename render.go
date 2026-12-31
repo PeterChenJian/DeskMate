@@ -11,7 +11,8 @@ import (
 	_ "image/png"
 	"math"
 	"os"
-
+	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -86,7 +87,14 @@ func (g *renderer) loadCJK() {
 		return
 	}
 	g.cjkLoaded = true
-	for _, path := range []string{"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/AppleSDGothicNeo.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"} {
+	paths := []string{"/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc", "/System/Library/Fonts/PingFang.ttc", "/System/Library/Fonts/AppleSDGothicNeo.ttc", "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"}
+	if runtime.GOOS == "windows" {
+		paths = nil
+		for _, f := range []string{"msyh.ttc", "msjh.ttc", "YuGothM.ttc", "malgun.ttf", "meiryo.ttc"} {
+			paths = append(paths, filepath.Join(os.Getenv("WINDIR"), "Fonts", f))
+		}
+	}
+	for _, path := range paths {
 		if raw, err := os.ReadFile(path); err == nil {
 			if len(raw) >= 24 && string(raw[:4]) == "ttcf" {
 				index := 0

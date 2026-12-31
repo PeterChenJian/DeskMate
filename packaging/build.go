@@ -1,4 +1,4 @@
-// Run from the repository root with go run ./packaging [deb|dmg].
+// Run from the repository root with go run ./packaging [deb|dmg|windows].
 package main
 
 import (
@@ -14,7 +14,8 @@ import (
 )
 
 const id = "local.DeskMate"
-const output = "dist/stable/"
+
+var output = "dist/stable/"
 
 var stamp, version string
 var artifacts []string
@@ -39,7 +40,11 @@ func run(name string, args ...string) {
 }
 func build(platform, arch, path string) {
 	check(os.MkdirAll(filepath.Dir(path), 0755))
-	cmd := exec.Command("go", "build", "-buildvcs=false", "-trimpath", "-ldflags", "-s -w -X main.updated="+stamp, "-o", path, ".")
+	ldflags := "-s -w -X main.updated=" + stamp
+	if platform == "windows" {
+		ldflags += " -H=windowsgui"
+	}
+	cmd := exec.Command("go", "build", "-buildvcs=false", "-trimpath", "-ldflags", ldflags, "-o", path, ".")
 	cmd.Env = append(os.Environ(), "GOOS="+platform, "GOARCH="+arch, "CGO_ENABLED=0")
 	cmd.Stderr = os.Stderr
 	check(cmd.Run())
@@ -165,6 +170,9 @@ func main() {
 	if stamp == "" {
 		stamp = time.Now().Format(time.RFC3339)
 	}
+	if len(os.Args) == 2 && os.Args[1] == "windows" {
+		output = "dist/windows/"
+	}
 	check(os.MkdirAll(output, 0755))
 	tmp, err := os.MkdirTemp("", "deskmate")
 	check(err)
@@ -179,8 +187,10 @@ func main() {
 			deb(tmp)
 		case "dmg":
 			dmg(tmp)
+		case "windows":
+			windowsPackages(tmp)
 		default:
-			panic("use deb or dmg")
+			panic("use deb, dmg or windows")
 		}
 	}
 	var sums string
