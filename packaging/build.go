@@ -50,6 +50,7 @@ func build(platform, arch, path string) {
 	check(cmd.Run())
 }
 func licenses(dir string) {
+	write(dir+"/LICENSE", read("LICENSE"), 0644)
 	write(dir+"/assets.md", read("assets/README.md"), 0644)
 	modules, err := exec.Command("go", "list", "-m", "-f", "{{if not .Main}}{{.Dir}}{{end}}", "all").Output()
 	check(err)

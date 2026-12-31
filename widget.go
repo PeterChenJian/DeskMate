@@ -235,6 +235,12 @@ func (g *widget) inside(x, y, w, h int) bool { return g.x >= x && g.y >= y && g.
 func (g *widget) choices() []display         { d, _ := g.devices["choices"].([]display); return d }
 func (g *widget) click() error {
 	hit := g.inside
+	if g.menu == "about" {
+		if aboutClose.contains(g) || !hit(176, 14, 758, 391) {
+			g.menu = ""
+		}
+		return nil
+	}
 	if g.menu == "saver" {
 		g.saverClick()
 		return nil
@@ -276,7 +282,7 @@ func (g *widget) click() error {
 		return e.Termination
 	case action == "minimize":
 		e.MinimizeWindow()
-	case action == "language" || action == "device":
+	case action == "language" || action == "device" || action == "about":
 		g.menu = action
 		g.deviceOffset = 0
 	case action == "clock" || action == "weather" || action == "tank":

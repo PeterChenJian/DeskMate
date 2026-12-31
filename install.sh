@@ -9,6 +9,7 @@ mkdir -p "$bin" "$apps"
 stage=$(mktemp -d "$bin/.deskmate-XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 CGO_ENABLED=0 go build -buildvcs=false -trimpath -ldflags "-s -w -X main.updated=${DESKMATE_UPDATED:-$(date -Iseconds)}" -o "$stage/deskmate" .
+install -Dm644 LICENSE "$data/doc/deskmate/LICENSE"
 install -Dm644 deskmate.svg "$data/icons/hicolor/scalable/apps/$id.svg"
 awk -v path="$bin/deskmate" '
 /^Exec=/ {

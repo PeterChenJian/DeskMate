@@ -93,3 +93,11 @@ Use `~/.local/bin/deskmate status` to inspect detected displays and `~/.local/bi
 The Linux app saves the last city, tab and language preference in `~/.config/deskmate/widget-v2.json`. Weather requests send the city name and the matching coordinates to [Open-Meteo](https://open-meteo.com/). Shanghai is the initial city. The clock and aquarium run offline. See [image sources and terms](assets/README.md) for photography credits.
 
 **Search keywords** — multilingual desktop widget, screensaver, screen saver, aquarium screensaver, flip clock screensaver, weather screensaver, 屏保, 屏幕保护程序, dual monitor brightness, ASUS ZenBook Duo, ScreenPad, DDC/CI, Windows 11, Windows 10, Linux backlight, GNOME Wayland, Ebitengine, Go, flip clock, animated weather, virtual aquarium, golden arowana.
+
+## Attribution and license
+
+**DeskMate** © 2026 [PeterChenJian](https://github.com/PeterChenJian/DeskMate). The [DeskMate Non-Commercial License](LICENSE) permits personal non-commercial use and modification. Even personal forks must keep the original author, project name, copyright and repository URL in the README, license and About page. Mark derivative versions and describe the changes. Commercial use requires prior written permission from [peter.chen@30tech.net](mailto:peter.chen@30tech.net). Third-party licenses still apply.
+
+Starting with v2.1.2, click the app icon or choose **Language → About DeskMate**. DM-001 is the project's internal work ID and has no official registration status. Run `deskmate --fingerprint` to print the same source SHA-256 shown in About.
+
+The digest covers the root non-test Go files for all platforms, `go.mod`, `go.sum`, `languages.json`, `scene.kage` and `VERSION`. Files are sorted by filename. For each file, hash the filename, a NUL byte, the decimal byte length after CRLF-to-LF normalization, another NUL and the normalized bytes. Assets, packaging code and build time are excluded. Verify downloads with the release's `SHA256SUMS`.

@@ -368,7 +368,9 @@ func (g *widget) Draw(dst *e.Image) {
 	} else {
 		g.scene(dst)
 	}
-	if g.menu == "saver" {
+	if g.menu == "about" {
+		g.drawAbout(ui)
+	} else if g.menu == "saver" {
 		g.drawSaverSettings(ui)
 	} else if g.menu == "language" {
 		g.languageMenu(ui)

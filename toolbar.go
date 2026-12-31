@@ -5,7 +5,6 @@ import (
 	"math"
 	"runtime"
 	"strings"
-	"time"
 
 	e "github.com/hajimehoshi/ebiten/v2"
 	txt "github.com/hajimehoshi/ebiten/v2/text/v2"
@@ -53,6 +52,12 @@ func languageButton(i int) button {
 	return button{codes[i], 731 + ((i-1)%2)*174, 155 + (i-1)/2*37, 166, 32}
 }
 func (g *widget) action() string {
+	if g.menu == "about" {
+		return ""
+	}
+	if g.menu == "language" && aboutButton.contains(g) {
+		return "about"
+	}
 	if g.menu == "saver" {
 		return ""
 	}
@@ -63,6 +68,9 @@ func (g *widget) action() string {
 	}
 	if g.menu != "" {
 		return ""
+	}
+	if g.inside(18, 12, 43, 46) {
+		return "about"
 	}
 	if g.inside(20, 12, 177, 46) {
 		return "window"
@@ -323,11 +331,12 @@ func (g *widget) languageMenu(ui canvas) {
 		}
 		ui.label(s, float64(b.x+b.w/2), float64(b.y+16), 14, float64(b.w-16), fg)
 	}
-	stamp := updated
-	if d, err := time.Parse(time.RFC3339, updated); err == nil {
-		stamp = d.Local().Format("2006-01-02 15:04")
+	bg := 0x39374f
+	if aboutButton.contains(g) {
+		bg = 0x514873
 	}
-	ui.label(g.t["updated"]+"   "+stamp, 901, 366, 13, 333, muted)
+	aboutButton.fill(ui, 10, bg)
+	ui.label(g.t["about"], 901, 366, 15, 314, purple)
 }
 
 func deviceRow(i int) button { return button{"deviceRow", 731, 120 + 42*i, 340, 36} }
@@ -364,6 +373,10 @@ func (g *widget) pointer() {
 		cursor = e.CursorShapeMove
 	case action != "":
 		cursor = e.CursorShapePointer
+	case g.menu == "about":
+		if aboutClose.contains(g) {
+			cursor = e.CursorShapePointer
+		}
 	case g.menu == "language":
 		for i := range codes {
 			if languageButton(i).contains(g) {

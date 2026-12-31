@@ -32,6 +32,10 @@ func main() {
 			}
 		}
 	}
+	if len(os.Args) == 2 && os.Args[1] == "--fingerprint" {
+		fmt.Println(fingerprint)
+		return
+	}
 	if len(os.Args) == 2 && os.Args[1] == "--version" {
 		fmt.Printf("DeskMate %s  更新时间 %s\n", version, updated)
 		return
