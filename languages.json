@@ -69,7 +69,8 @@
     "workID": "Work ID",
     "fingerprint": "Source fingerprint",
     "summary": "Display controls, flip clock, weather and aquarium screensaver",
-    "terms": "Non-commercial use only · Keep original attribution"
+    "terms": "Non-commercial use only · Keep original attribution",
+    "memory": "Memory"
   },
   "zh-CN": {
     "native": "简体中文",
@@ -141,7 +142,8 @@
     "workID": "作品编号",
     "fingerprint": "源码指纹",
     "summary": "双屏控制、翻页时钟、动态天气与互动鱼缸屏保",
-    "terms": "仅限非商业用途 · 二次开发须保留原作者署名"
+    "terms": "仅限非商业用途 · 二次开发须保留原作者署名",
+    "memory": "内存"
   },
   "zh-TW": {
     "native": "繁體中文",
@@ -213,7 +215,8 @@
     "workID": "作品編號",
     "fingerprint": "原始碼指紋",
     "summary": "雙螢幕控制、翻頁時鐘、動態天氣與互動魚缸螢幕保護程式",
-    "terms": "僅限非商業用途 · 二次開發須保留原作者署名"
+    "terms": "僅限非商業用途 · 二次開發須保留原作者署名",
+    "memory": "記憶體"
   },
   "ja": {
     "native": "日本語",
@@ -285,7 +288,8 @@
     "workID": "作品番号",
     "fingerprint": "ソース指紋",
     "summary": "画面制御、フリップ時計、天気と水槽のスクリーンセーバー",
-    "terms": "非商用限定 · 原作者の表示を保持"
+    "terms": "非商用限定 · 原作者の表示を保持",
+    "memory": "メモリ"
   },
   "ko": {
     "native": "한국어",
@@ -357,7 +361,8 @@
     "workID": "작품 번호",
     "fingerprint": "소스 코드 지문",
     "summary": "듀얼 모니터 제어, 플립 시계, 날씨 및 수족관 화면 보호기",
-    "terms": "비상업적 이용만 허용 · 원작자 표시 유지"
+    "terms": "비상업적 이용만 허용 · 원작자 표시 유지",
+    "memory": "메모리"
   },
   "es": {
     "native": "Español",
@@ -429,7 +434,8 @@
     "workID": "ID de obra",
     "fingerprint": "Huella del código",
     "summary": "Control de pantallas, reloj de paletas, tiempo y acuario interactivo",
-    "terms": "Solo uso no comercial · Conservar la autoría original"
+    "terms": "Solo uso no comercial · Conservar la autoría original",
+    "memory": "Memoria"
   },
   "fr": {
     "native": "Français",
@@ -501,7 +507,8 @@
     "workID": "N° d’œuvre",
     "fingerprint": "Empreinte du code",
     "summary": "Gestion des écrans, horloge à volets, météo et aquarium interactif",
-    "terms": "Usage non commercial · Conserver le nom de l’auteur"
+    "terms": "Usage non commercial · Conserver le nom de l’auteur",
+    "memory": "Mémoire"
   },
   "de": {
     "native": "Deutsch",
@@ -573,7 +580,8 @@
     "workID": "Werknummer",
     "fingerprint": "Quellcode-Prüfsumme",
     "summary": "Monitorsteuerung, Klappuhr, Wetter und interaktives Aquarium",
-    "terms": "Nur nichtkommerziell · Urheberangabe beibehalten"
+    "terms": "Nur nichtkommerziell · Urheberangabe beibehalten",
+    "memory": "Speicher"
   },
   "pt-BR": {
     "native": "Português (Brasil)",
@@ -645,7 +653,8 @@
     "workID": "ID da obra",
     "fingerprint": "Hash do código",
     "summary": "Controle de telas, relógio flip, clima e aquário interativo",
-    "terms": "Uso não comercial · Manter os créditos originais"
+    "terms": "Uso não comercial · Manter os créditos originais",
+    "memory": "Memória"
   },
   "ru": {
     "native": "Русский",
@@ -717,6 +726,7 @@
     "workID": "Номер работы",
     "fingerprint": "Хеш исходного кода",
     "summary": "Управление экранами, перекидные часы, погода и аквариум",
-    "terms": "Только некоммерческое использование · Сохранить авторство"
+    "terms": "Только некоммерческое использование · Сохранить авторство",
+    "memory": "Память"
   }
 }

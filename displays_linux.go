@@ -48,6 +48,7 @@ func discover(base, drm, primary, selected string) screens {
 			native = append(native, d)
 		}
 	}
+	connected := 0
 	ports, _ := os.ReadDir(drm)
 	for _, p := range ports {
 		match := drmConnector.FindStringSubmatch(p.Name())
@@ -59,6 +60,7 @@ func discover(base, drm, primary, selected string) screens {
 		if strings.TrimSpace(string(status)) != "connected" {
 			continue
 		}
+		connected++
 		port := normalized(match[1])
 		if strings.HasPrefix(port, "eDP") || strings.HasPrefix(port, "LVDS") || strings.HasPrefix(port, "DSI") {
 			continue
@@ -87,6 +89,11 @@ func discover(base, drm, primary, selected string) screens {
 				break
 			}
 		}
+	}
+	// A desktop with just one connected output has no secondary display,
+	// even when the compositor does not report a primary connector.
+	if result.main.ID == "" && primary == "" && connected == 1 && len(external) == 1 && len(result.choices) == 0 {
+		result.main = external[0]
 	}
 	// Without connector information, do not silently assign a desktop monitor
 	// to the secondary power switch. An explicit selection is still possible.

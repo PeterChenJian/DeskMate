@@ -374,7 +374,7 @@ func (g *widget) Draw(dst *e.Image) {
 		g.panel = e.NewImage(672*k, 331*k)
 		g.cacheKey = ""
 	}
-	key := fmt.Sprint(g.Page, g.locale, g.drag, g.menu, g.pressed, g.action(), g.value, g.revision, g.busy, g.Saver.Enabled)
+	key := fmt.Sprint(g.Page, g.locale, g.drag, g.menu, g.pressed, g.action(), g.value, g.revision, g.busy, g.Saver.Enabled, g.memoryHover())
 	if key != g.cacheKey {
 		g.chrome.Clear()
 		g.drawChrome(g.canvas(g.chrome))

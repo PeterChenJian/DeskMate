@@ -50,8 +50,8 @@ func TestToolbarReleaseAndDismiss(t *testing.T) {
 	}
 }
 func TestBrightnessControls(t *testing.T) {
-	g := widget{devices: map[string]any{"power": false, "main": 54, "pad": 74}}
-	for _, b := range brightnessButtons(1) {
+	g := widget{devices: map[string]any{"pad_id": "external", "power": false, "main": 54, "pad": 74}}
+	for _, b := range g.brightnessButtons(1) {
 		g.x, g.y = b.x+12, b.y+12
 		if g.action() != "" {
 			t.Fatal("off display actionable", b)
@@ -67,12 +67,41 @@ func TestBrightnessControls(t *testing.T) {
 			t.Fatal(x)
 		}
 	}
-	g.x, g.y = 1032, 276
+	g.x, g.y = 1032, 196
 	if g.action() != "power" {
 		t.Fatal("power unavailable")
 	}
 	g.busy = true
 	if g.action() != "" {
 		t.Fatal("duplicate power action")
+	}
+}
+
+func TestSingleMonitorControls(t *testing.T) {
+	g := widget{devices: map[string]any{"main_id": "laptop", "main": 53}}
+	if g.hasPad() {
+		t.Fatal("phantom secondary")
+	}
+	for _, b := range g.brightnessButtons(0) {
+		g.x, g.y = b.x+12, b.y+12
+		if g.action() != b.id {
+			t.Fatalf("missing single-screen action %s", b.id)
+		}
+	}
+	pad := g.brightnessButtons(1)
+	for _, b := range append([]button{deviceButton, powerButton}, pad[:]...) {
+		g.x, g.y = b.x+17, b.y+17
+		if action := g.action(); action == "device" || action == "power" || action == "pad" || action == "pad+" || action == "pad-" {
+			t.Errorf("hidden control active: %s", action)
+		}
+	}
+	g.devices["choices"] = []display{{ID: "HDMI"}}
+	if !g.hasPad() || !g.selectable() {
+		t.Fatal("cannot select newly connected display")
+	}
+	g.devices["pad_id"] = "HDMI"
+	g.devices["power"] = false
+	if !g.hasPad() {
+		t.Fatal("cannot wake a powered-off display")
 	}
 }

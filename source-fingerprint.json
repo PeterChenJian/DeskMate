@@ -1,11 +1,11 @@
 {
   "workId": "861434-CD2145-688C7D",
-  "version": "2.1.4",
-  "sourceSha256": "374ded19bd99faf0ad8dc45f777b52ea66ed405859e9d070b0a8269fc1a58bc7",
+  "version": "2.1.5",
+  "sourceSha256": "b8456c35acc6346c6e3516e737bdcb9cfc8f8a492045ea555406b22f1726963d",
   "files": [
     {
       "path": "VERSION",
-      "sha256": "d9dfaecfc0eef124084749758c52bbfcf103fdff00723e3d3b75de29e8f69f2f"
+      "sha256": "e533f272c7ca6274814c1d5858bef6186bd7b6ac3e8e0f676ba1a087e5d08a0f"
     },
     {
       "path": "about.go",
@@ -29,7 +29,7 @@
     },
     {
       "path": "displays_linux.go",
-      "sha256": "69895c917f91b584ade97cc4ff4bb3ca51592304248388ccdaa80205f4a13870"
+      "sha256": "377854ce7c89b4911840b953b5272c4da99d941dda46a2eedd5f5fda85e68ba2"
     },
     {
       "path": "feeding.go",
@@ -42,6 +42,10 @@
     {
       "path": "fonts_darwin.go",
       "sha256": "d9428aec750bcfac17a59e9954d98cc04a10c555c6220a339229bea3b33eed4c"
+    },
+    {
+      "path": "gauges.go",
+      "sha256": "db1f784b32a24e19260a6b3786d82ddb04cb5661c954dfca785346eecc5b1ba7"
     },
     {
       "path": "go.mod",
@@ -69,7 +73,7 @@
     },
     {
       "path": "languages.json",
-      "sha256": "df8ab49fbda43fc70a74245d3f5fec1d34d0d6fe9e168046dfa6db486b097dd4"
+      "sha256": "f6f66c77ab29bf6a95678190c4788c1c8e3227a70dbfc0106c0920065dcbc74e"
     },
     {
       "path": "lighting.go",
@@ -78,6 +82,22 @@
     {
       "path": "main.go",
       "sha256": "d61c8c281b3cc2dc1a5da81d5ceb967b0ecb0e11f12fa0108183f0496550dd2e"
+    },
+    {
+      "path": "metrics.go",
+      "sha256": "c02722dabb5ee9e12ff095f1297bd1f3e466c3e4a4e676198664afe221a6b2f7"
+    },
+    {
+      "path": "metrics_darwin.go",
+      "sha256": "fa8abc37accd71362d2a13966654782fe3405adaa9dd8ba9319ffb715fffc6da"
+    },
+    {
+      "path": "metrics_linux.go",
+      "sha256": "6f58a088f3daccc43f6e765a48d9670190c4481386875f2774b8b8315203e68b"
+    },
+    {
+      "path": "metrics_windows.go",
+      "sha256": "e71c24b29b7d01ae8896b1331a78c285a0230b51c3a9665e903c177a8dda00ee"
     },
     {
       "path": "monitors.go",
@@ -93,7 +113,7 @@
     },
     {
       "path": "render.go",
-      "sha256": "2c21dd7cba62d25eb5efb92e2d6f57c45928f4e99b928bd153963c87ce8c9c8d"
+      "sha256": "81d7c4bad0c2e93fb5d9ec8ba98620c9aed36884a2f6fcfc61a994fbc2abac25"
     },
     {
       "path": "saver.go",
@@ -117,7 +137,7 @@
     },
     {
       "path": "toolbar.go",
-      "sha256": "b9bbac082edd0da114986c47d5711ce85c47fa87fffb0ef5efc5cb559057ab43"
+      "sha256": "928499edbc873859ce5e15682d1830a6e4b2c0334cce973694e93e9d0ef45354"
     },
     {
       "path": "version.properties",
@@ -129,7 +149,7 @@
     },
     {
       "path": "widget.go",
-      "sha256": "8e3b9b6dc63ae8a7418cb1d1ff6e0c2efb5ae1aac58682133799b8900a82fd43"
+      "sha256": "33ad3fc252a0caaa25b62a3eb180f1871a1c9c9c42237b7d2325e6ebe5f1d081"
     }
   ]
 }

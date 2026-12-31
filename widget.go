@@ -29,6 +29,9 @@ type result struct {
 	query string
 }
 type widget struct {
+	stats        metrics
+	samples      chan metrics
+	lastSample   time.Time
 	deviceOffset int
 	pressed      string
 	saver        saverState
@@ -380,6 +383,9 @@ func (g *widget) Update() error {
 	select {
 	case res := <-g.hardware:
 		g.devices = res.data
+		if !g.hasPad() && g.menu == "device" {
+			g.menu = ""
+		}
 		g.revision++
 		g.busy = false
 		g.lastPoll = now
@@ -408,6 +414,7 @@ func (g *widget) Update() error {
 			return err
 		}
 	} else if !g.pollSaver(now) {
+		g.pollMetrics(now)
 		g.x, g.y = g.widgetPoint(e.CursorPosition())
 		if g.menu == "device" {
 			g.deviceScroll()

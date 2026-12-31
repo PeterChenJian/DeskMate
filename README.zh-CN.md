@@ -44,6 +44,12 @@
 
 ![语言设置与版本信息](docs/screenshots/language.png)
 
+## 硬件仪表
+
+从 v2.1.5 起，右侧仪表依次显示 GPU 温度、CPU 温度和物理内存使用率。将鼠标移到内存表上，可查看已用量和总容量（GiB）。只检测到一块屏幕时，副屏控制区自动隐藏，仪表放大。已连接但背光关闭的副屏仍保留电源开关。
+
+横线表示暂时读不到传感器数据。Linux 通过 hwmon 获取温度。Windows 可读取运行中的 LibreHardwareMonitor 或 OpenHardwareMonitor。两个平台都可通过 `nvidia-smi` 读取 NVIDIA 显卡温度。Apple Silicon 机型可安装 [macmon](https://github.com/vladkens/macmon) 获取温度。内存统计无需额外的温度监测工具。
+
 ## 安装
 
 从测试版升级时，DEB 会替换已安装的预览包。用户级安装请运行 `./install.sh` 更新启动项。程序会沿用 v2 设置。macOS 用户安装正式版后可将旧的 DeskMate Preview 移出「应用程序」。

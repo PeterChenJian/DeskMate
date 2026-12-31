@@ -27,10 +27,14 @@ var toolbar = []button{
 	{"saver", 713, 15, 108, 40}, {"preview", 822, 15, 44, 40}, {"language", 876, 15, 114, 40},
 	{"minimize", 1001, 15, 40, 40}, {"close", 1049, 15, 40, 40},
 }
-var powerButton = button{"power", 1008, 255, 65, 41}
-var deviceButton = button{"device", 730, 251, 238, 54}
+var powerButton = button{"power", 1008, 176, 65, 41}
+var deviceButton = button{"device", 726, 175, 202, 44}
 var displayKeys = []string{"main", "pad"}
 
+func (g *widget) hasPad() bool {
+	id, _ := g.devices["pad_id"].(string)
+	return id != "" || len(g.choices()) > 0
+}
 func (g *widget) selectable() bool {
 	n := len(g.choices())
 	return n > 1 || n > 0 && g.devices["pad_id"] == nil
@@ -39,8 +43,11 @@ func (g *widget) canAdjust(k string) bool {
 	_, ok := g.devices[k].(int)
 	return ok && !g.busy && (k != "pad" || g.devices["power"] != false)
 }
-func brightnessButtons(i int) [3]button {
-	y := 68 + 172*i + 101
+func (g *widget) brightnessButtons(i int) [3]button {
+	y := 68 + 103*i + 51
+	if i == 0 && !g.hasPad() {
+		y = 68 + 92
+	}
 	k := displayKeys[i]
 	return [3]button{{k + "-", 731, y, 34, 34}, {k, 771, y, 260, 34}, {k + "+", 1037, y, 34, 34}}
 }
@@ -75,23 +82,23 @@ func (g *widget) action() string {
 	if g.inside(20, 12, 177, 46) {
 		return "window"
 	}
-	if runtime.GOOS == "darwin" && g.inside(731, 82, 218, 49) {
+	if runtime.GOOS == "darwin" && g.inside(731, 76, 195, 40) {
 		return "displays"
 	}
 	if g.busy {
 		return ""
 	}
-	if _, ok := g.devices["power"].(bool); ok && powerButton.contains(g) {
+	if _, ok := g.devices["power"].(bool); ok && g.hasPad() && powerButton.contains(g) {
 		return "power"
 	}
 	if g.selectable() && deviceButton.contains(g) {
 		return "device"
 	}
 	for i, k := range displayKeys {
-		if !g.canAdjust(k) {
+		if (i == 1 && !g.hasPad()) || !g.canAdjust(k) {
 			continue
 		}
-		for _, b := range brightnessButtons(i) {
+		for _, b := range g.brightnessButtons(i) {
 			if b.contains(g) {
 				return b.id
 			}
@@ -224,17 +231,24 @@ func (g *widget) drawChrome(ui canvas) {
 func (g *widget) controls(ui canvas) {
 	hover := g.action()
 	for i, k := range displayKeys {
-		y := float64(68 + 172*i)
+		if i == 1 && !g.hasPad() {
+			break
+		}
+		y := float64(68 + 103*i)
+		height, header := float32(95), y+26
+		if !g.hasPad() {
+			height, header = 147, y+35
+		}
 		accent, bg := 0xbfb5ff, 0x393552
 		if i == 1 {
 			accent, bg = 0x72ddcc, 0x233f43
 		}
-		ui.round(713, float32(y), 376, 159, 18, 0x222531)
+		ui.round(713, float32(y), 376, height, 18, 0x222531)
 		if hover == "device" && i == 1 {
 			deviceButton.fill(ui, 10, 0x323745)
 		}
-		ui.round(733, float32(y+17), 40, 40, 12, bg)
-		glyph(ui, k, 753, y+36, accent)
+		ui.round(731, float32(header-16), 32, 32, 10, bg)
+		glyph(ui, k, 747, header, accent)
 		title := g.t[k]
 		name, _ := g.devices[k+"_name"].(string)
 		if name == "" {
@@ -248,13 +262,13 @@ func (g *widget) controls(ui canvas) {
 		for h, key := range map[string]string{"I²C 权限不足": "denied", "缺少 i2c-dev": "module", "无 DDC 接口": "noBus", "检查 DDC/CI": "checkDDC", "需安装 ddcutil": "installDDC"} {
 			name = strings.ReplaceAll(name, h, g.t[key])
 		}
-		ui.left(title, 786, y+26, 16, 150, white)
-		ui.left(name, 786, y+49, 13, 157, muted)
+		ui.left(title, 774, header-8, 14, 140, white)
+		ui.left(name, 774, header+10, 12, 133, muted)
 		if i == 1 && g.selectable() {
-			glyph(ui, "down", 954, y+36, accent)
+			glyph(ui, "down", 918, header, accent)
 		}
 		if i == 0 && runtime.GOOS == "darwin" {
-			ui.label(g.t["displays"], 1012, y+36, 14, 114, purple)
+			ui.label(g.t["displays"], 960, header, 12, 90, purple)
 		}
 		n, ok := g.devices[k].(int)
 		if g.drag == k {
@@ -279,18 +293,26 @@ func (g *widget) controls(ui canvas) {
 				if hover == "power" {
 					powerButton.fill(ui, 13, 0x383e50)
 				}
-				ui.round(1015, float32(y+22), 54, 28, 14, track)
-				ui.dot(at, y+36, 11, white)
+				ui.round(1015, float32(header-14), 54, 28, 14, track)
+				ui.dot(at, header, 11, white)
 			}
 		}
-		ui.line(733, y+70, 1069, y+70, 1, 0x353948)
-		ui.left(g.t["brightness"], 733, y+87, 13, 175, muted)
 		if !ok {
-			accent = 0x85899b
+			accent = 0x999eaf
 		}
-		ui.right(value, 1069, y+87, 15, 152, accent)
-		buttons := brightnessButtons(i)
-		cy := y + 118
+		if !g.hasPad() {
+			ui.line(733, y+63, 1069, y+63, 1, 0x353948)
+			ui.left(g.t["brightness"], 733, y+81, 13, 175, muted)
+			ui.right(value, 1069, y+81, 16, 148, accent)
+		} else {
+			right := 1069.
+			if i == 1 && g.devices["power"] != nil {
+				right = 1000
+			}
+			ui.right(value, right, header, 16, 65, accent)
+		}
+		buttons := g.brightnessButtons(i)
+		cy := float64(buttons[0].y + 17)
 		for _, j := range []int{0, 2} {
 			b := buttons[j]
 			shade, ink := 0x323644, white
@@ -310,6 +332,7 @@ func (g *widget) controls(ui canvas) {
 			ui.dot(x, cy, 6, white)
 		}
 	}
+	g.gauges(ui)
 }
 
 func (g *widget) languageMenu(ui canvas) {

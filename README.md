@@ -44,6 +44,12 @@ DeskMate follows your system language and falls back to English. Click **Languag
 
 ![Language settings and build information](docs/screenshots/en/language.png)
 
+## Hardware gauges
+
+Starting with v2.1.5, the right panel shows GPU temperature, CPU temperature and physical memory usage. Hover over the memory gauge to see used and total GiB. If only one display is detected, the gauges expand. A connected display with its backlight off keeps its power switch.
+
+A dash means no sensor reading was available. Linux uses hwmon and can query NVIDIA GPUs with `nvidia-smi`. Windows reads temperatures from a running LibreHardwareMonitor or OpenHardwareMonitor and can use `nvidia-smi` for NVIDIA GPUs. On Apple Silicon, install [macmon](https://github.com/vladkens/macmon) to enable temperature readings. Memory usage is available without a temperature provider.
+
 ## Install
 
 Upgrading from beta? The DEB replaces the preview package. For a user install, run `./install.sh` to replace the preview launcher. The app reuses your v2 settings. On macOS, move the older DeskMate Preview app out of Applications after installing DeskMate.
